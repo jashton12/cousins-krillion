@@ -1,5 +1,9 @@
 {
   "title": "Krillion Leaderboard",
+  "subtitle": "Cousins' League · Christmas Season",
+  "stake": 5,
+  "seasonEnd": "2026-12-25",
+  "prizeDay": "2026-12-26",
   "dives": [
     {
       "dive": 141,
@@ -14,9 +18,21 @@
         "Charlie": 240
       },
       "awards": [
-        { "icon": "🔰", "label": "Beginner's luck award", "who": "Sam" },
-        { "icon": "🏮", "label": "Lantern spotted", "who": "Jack" },
-        { "icon": "⬛", "label": "Blanks", "who": "Charlie, Liane" }
+        {
+          "icon": "🔰",
+          "label": "Beginner's luck award",
+          "who": "Sam"
+        },
+        {
+          "icon": "🏮",
+          "label": "Lantern spotted",
+          "who": "Jack"
+        },
+        {
+          "icon": "⬛",
+          "label": "Blanks",
+          "who": "Charlie, Liane"
+        }
       ]
     }
   ]
