@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krillion Leaderboard</title>
+<meta name="theme-color" content="#06202e">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦐</text></svg>">
+<style>
+  :root {
+    --bg: #06202e; --bg2: #0a3247; --card: #0e3d55; --line: #1c5878;
+    --text: #e8f6fb; --dim: #8fb9cc; --accent: #ff8a65; --gold: #ffd166;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0; min-height: 100vh; color: var(--text);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(180deg, var(--bg2), var(--bg) 60%) fixed;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 20px 14px 48px; }
+  header { text-align: center; margin-bottom: 18px; }
+  h1 { margin: 0; font-size: 1.45rem; letter-spacing: .04em; text-transform: uppercase; }
+  .nav { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; color: var(--dim); }
+  .nav button {
+    background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 999px;
+    width: 36px; height: 36px; font-size: 1.1rem; cursor: pointer;
+  }
+  .nav button:disabled { opacity: .3; cursor: default; }
+  .nav span { min-width: 11.5em; font-style: italic; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 16px; }
+  h2 { margin: 0 0 10px; font-size: .85rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+  h2 small { color: var(--dim); font-weight: normal; text-transform: none; letter-spacing: 0; font-style: italic; }
+  ol { list-style: none; margin: 0; padding: 0; }
+  .row { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; overflow: hidden; }
+  .row + .row { margin-top: 4px; }
+  .bar { position: absolute; inset: 0 auto 0 0; background: rgba(255,255,255,.07); border-radius: 8px; }
+  .row.first .bar { background: rgba(255,209,102,.18); }
+  .row > :not(.bar) { position: relative; }
+  .pos { width: 2em; text-align: center; font-size: 1.15rem; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .name { flex: 1; font-weight: 600; }
+  .score { font-variant-numeric: tabular-nums; font-weight: 700; }
+  .row.first .score { color: var(--gold); }
+  .avg { margin: 12px 0 0; color: var(--dim); }
+  .awards { margin: 10px 0 0; padding: 10px 0 0; border-top: 1px solid var(--line); }
+  .awards div + div { margin-top: 4px; }
+  .awards b { font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 7px 6px; text-align: right; }
+  th { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); font-weight: 600; }
+  th:nth-child(-n+2), td:nth-child(-n+2) { text-align: left; }
+  tbody tr { border-top: 1px solid var(--line); }
+  td:first-child { color: var(--dim); width: 2em; }
+  td:nth-child(2) { font-weight: 600; }
+  .scroll { overflow-x: auto; }
+  #history th:first-child, #history td:first-child { width: auto; white-space: nowrap; color: var(--text); }
+  #history td.win { color: var(--gold); font-weight: 700; }
+  #history td:nth-child(2) { font-weight: normal; text-align: right; }
+  #history th:nth-child(2) { text-align: right; }
+  footer { text-align: center; color: var(--dim); font-size: .8rem; }
+  .error { text-align: center; color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>🦐 Krillion Leaderboard</h1>
+    <div class="nav">
+      <button id="prev" aria-label="Previous dive">‹</button>
+      <span id="when">Loading…</span>
+      <button id="next" aria-label="Next dive">›</button>
+    </div>
+  </header>
+
+  <section>
+    <h2 id="dive-title">Today's dive</h2>
+    <ol id="today"></ol>
+    <p class="avg" id="avg"></p>
+    <div class="awards" id="awards" hidden></div>
+  </section>
+
+  <section>
+    <h2>Season standings <small id="season-note"></small></h2>
+    <table>
+      <thead><tr><th>#</th><th>Diver</th><th>Avg</th><th>Wins</th><th>Dives</th></tr></thead>
+      <tbody id="season"></tbody>
+    </table>
+  </section>
+
+  <section id="history-box" hidden>
+    <h2>Every dive</h2>
+    <div class="scroll"><table id="history"></table></div>
+  </section>
+
+  <footer id="footer"></footer>
+</main>
+
+<script>
+const MEDALS = ['🥇', '🥈', '🥉'];
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+};
+const fmtDate = iso => new Date(iso + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
+
+// Highest first; equal values share a position and the next one skips (1, 2, 2, 4).
+function rank(items, key) {
+  const sorted = [...items].sort((a, b) => key(b) - key(a) || a.name.localeCompare(b.name));
+  sorted.forEach((it, i) => { it.pos = i && key(sorted[i - 1]) === key(it) ? sorted[i - 1].pos : i + 1; });
+  return sorted;
+}
+
+let dives = [], shown = 0;
+
+function render() {
+  const d = dives[shown], latest = shown === dives.length - 1;
+  $('when').textContent = `Dive #${d.dive} · ${fmtDate(d.date)}`;
+  $('prev').disabled = shown === 0;
+  $('next').disabled = latest;
+  $('dive-title').textContent = latest ? "Today's dive" : `Dive #${d.dive}`;
+
+  const entries = rank(Object.entries(d.scores).map(([name, score]) => ({ name, score })), e => e.score);
+  const top = entries[0].score;
+  const list = $('today');
+  list.replaceChildren(...entries.map(e => {
+    const li = el('li', 'row' + (e.pos === 1 ? ' first' : ''));
+    const bar = el('span', 'bar');
+    bar.style.width = (top > 0 ? Math.max(0, e.score) / top * 100 : 0) + '%';
+    li.append(bar, el('span', 'pos', MEDALS[e.pos - 1] || e.pos), el('span', 'name', e.name), el('span', 'score', e.score));
+    return li;
+  }));
+  $('avg').textContent = `🌊 Group average: ${Math.round(entries.reduce((s, e) => s + e.score, 0) / entries.length)}`;
+
+  const awards = $('awards');
+  awards.hidden = !(d.awards && d.awards.length);
+  awards.replaceChildren(...(d.awards || []).map(a => {
+    const row = el('div');
+    row.append(`${a.icon} ${a.label}: `, el('b', '', a.who));
+    return row;
+  }));
+
+  // Season standings count every dive up to the one on screen.
+  const upTo = dives.slice(0, shown + 1), totals = {};
+  for (const dive of upTo) {
+    const best = Math.max(...Object.values(dive.scores));
+    for (const [name, score] of Object.entries(dive.scores)) {
+      const t = totals[name] ??= { name, sum: 0, wins: 0, dives: 0 };
+      t.sum += score; t.dives++; if (score === best) t.wins++;
+    }
+  }
+  const standings = rank(Object.values(totals).map(t => ({ ...t, avg: Math.round(t.sum / t.dives) })), t => t.avg * 1000 + t.wins);
+  $('season-note').textContent = latest ? '' : `(after dive #${d.dive})`;
+  $('season').replaceChildren(...standings.map(t => {
+    const tr = el('tr');
+    tr.append(el('td', '', t.pos), el('td', '', t.name), el('td', '', t.avg), el('td', '', t.wins), el('td', '', t.dives));
+    return tr;
+  }));
+
+  $('history-box').hidden = dives.length < 2;
+  if (dives.length > 1) {
+    const names = standings.map(t => t.name).concat(Object.keys(totalsAll()).filter(n => !totals[n]));
+    const head = el('tr');
+    head.append(el('th', '', 'Dive'), ...names.map(n => el('th', '', n)));
+    const thead = el('thead'); thead.append(head);
+    const tbody = el('tbody');
+    for (const dive of [...dives].reverse()) {
+      const best = Math.max(...Object.values(dive.scores));
+      const tr = el('tr');
+      tr.append(el('td', '', `#${dive.dive} · ${fmtDate(dive.date)}`), ...names.map(n => {
+        const s = dive.scores[n];
+        return el('td', s === best ? 'win' : '', s ?? '–');
+      }));
+      tbody.append(tr);
+    }
+    $('history').replaceChildren(thead, tbody);
+  }
+}
+function totalsAll() {
+  const all = {};
+  for (const dive of dives) for (const n of Object.keys(dive.scores)) all[n] = 1;
+  return all;
+}
+
+$('prev').onclick = () => { if (shown > 0) { shown--; render(); } };
+$('next').onclick = () => { if (shown < dives.length - 1) { shown++; render(); } };
+
+fetch('data.json?' + Date.now(), { cache: 'no-store' })
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(data => {
+    dives = data.dives.filter(d => Object.keys(d.scores).length).sort((a, b) => a.dive - b.dive);
+    if (!dives.length) throw new Error('no dives yet');
+    shown = dives.length - 1;
+    $('footer').textContent = `${dives.length} dive${dives.length > 1 ? 's' : ''} logged · season ends at Christmas 🎄`;
+    render();
+  })
+  .catch(err => { $('when').textContent = ''; $('today').replaceChildren(el('li', 'error', `Couldn't load the scores (${err.message}).`)); });
+</script>
+</body>
+</html>

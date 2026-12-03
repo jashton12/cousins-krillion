@@ -1,0 +1,23 @@
+{
+  "title": "Krillion Leaderboard",
+  "dives": [
+    {
+      "dive": 141,
+      "date": "2026-12-03",
+      "scores": {
+        "Sam": 365,
+        "Jack": 355,
+        "Billy": 310,
+        "Gemma": 280,
+        "Freya": 250,
+        "Liane": 250,
+        "Charlie": 240
+      },
+      "awards": [
+        { "icon": "🔰", "label": "Beginner's luck award", "who": "Sam" },
+        { "icon": "🏮", "label": "Lantern spotted", "who": "Jack" },
+        { "icon": "⬛", "label": "Blanks", "who": "Charlie, Liane" }
+      ]
+    }
+  ]
+}
