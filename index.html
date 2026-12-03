@@ -480,13 +480,10 @@ function fillSea() {
   const sea = $('sea'), r = (a, b) => a + Math.random() * (b - a);
   $('seabed').append(...['🪸', '🌿', '🐚', '🪸', '🌿', '⭐', '🪸', '🌿', '🐚', '🪸'].map(e => h('span', null, e)));
   if (calm) return;
-  let popped = +store.get('krillion-pops') || 0;
-  const showPops = () => { if (popped) $('pops').textContent = ` · 🫧 ${popped} bubble${popped > 1 ? 's' : ''} popped`; };
-  showPops();
   for (let i = 0; i < 22; i++) {
     const size = r(8, 34), t = r(9, 22);
     const b = h('span', { class: 'bubble', style: `left:${r(0, 100)}%;width:${size}px;height:${size}px;--drift:${r(-60, 60)}px;animation-duration:${t}s;animation-delay:${-r(0, t)}s` });
-    b.onpointerdown = () => { if (b.classList.contains('pop')) return; b.classList.add('pop'); store.set('krillion-pops', ++popped); showPops(); };
+    b.onpointerdown = () => { if (b.classList.contains('pop')) return; b.classList.add('pop'); };
     b.onanimationiteration = () => b.classList.remove('pop');
     sea.append(b);
   }
@@ -514,7 +511,7 @@ fetch('data.json?' + Date.now(), { cache: 'no-store' })
     // Every diver gets a sea creature, in order of first appearance (or pick your own in data.json "creatures").
     for (const d of dives) for (const n of Object.keys(d.scores)) creature[n] ??= data.creatures?.[n] || CREATURES[Object.keys(creature).length % CREATURES.length];
     if (data.subtitle) $('sub').textContent = data.subtitle;
-    $('footer').replaceChildren(`${dives.length} dive${dives.length > 1 ? 's' : ''} logged`, h('span', { id: 'pops' }), h('br'), 'Psst: the fish are ticklish.');
+    $('footer').replaceChildren(`${dives.length} dive${dives.length > 1 ? 's' : ''} logged`);
     fillSea();
     render();
     renderPot();
