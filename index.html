@@ -168,7 +168,7 @@
 
   /* ---------- tables ---------- */
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  th, td { padding: 8px 5px; text-align: right; }
+  th, td { padding: 8px 4px; text-align: right; }
   th { font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); font-weight: 600; }
   tbody tr { border-top: 1px solid var(--line); }
   #season tr { cursor: pointer; }
@@ -176,7 +176,11 @@
   #season tr.me { outline-offset: -2px; }
   #standings th:nth-child(-n+2), #standings td:nth-child(-n+2) { text-align: left; }
   #season td:first-child { width: 3.2em; white-space: nowrap; font-family: var(--display); color: var(--dim); }
-  #season td:nth-child(3) { font-family: var(--display); font-size: 1.05rem; }
+  #season td:nth-child(3) { font-family: var(--display); font-size: 1.1rem; color: var(--gold); }
+  #season td:nth-child(n+4) { color: var(--dim); }
+  #countdown { text-align: center; padding-bottom: 14px; }
+  #countdown .count-label { margin-bottom: 4px; }
+  .facts { margin-bottom: 0; }
   .who { display: flex; align-items: center; gap: 8px; font-weight: 600; }
   .who .creature { font-size: 1.35rem; }
   .who small { display: block; font-weight: 500; font-size: .75rem; color: var(--dim); }
@@ -220,14 +224,12 @@
     <h1><i>🦐</i> Krillion</h1>
     <p class="sub" id="sub">Leaderboard</p>
     <div class="tabs" role="tablist">
-      <button role="tab" id="t-today" aria-selected="true" aria-controls="tab-today">🤿 Today</button>
-      <button role="tab" id="t-season" aria-selected="false" aria-controls="tab-season">🏆 Leaderboard</button>
+      <button role="tab" id="t-season" aria-selected="true" aria-controls="tab-season">🏆 Leaderboard</button>
+      <button role="tab" id="t-today" aria-selected="false" aria-controls="tab-today">🤿 Today</button>
     </div>
   </header>
 
-  <section class="card" id="me" hidden></section>
-
-  <div id="tab-today" role="tabpanel">
+  <div id="tab-today" role="tabpanel" hidden>
   <div class="nav">
     <button id="prev" aria-label="Previous dive">‹</button>
     <span id="when">Diving…</span>
@@ -243,7 +245,24 @@
   </section>
   </div>
 
-  <div id="tab-season" role="tabpanel" hidden>
+  <div id="tab-season" role="tabpanel">
+
+  <section class="card" id="countdown" hidden>
+    <div class="count" id="count"></div>
+    <p class="count-label" id="count-label"></p>
+    <div class="progress"><i id="progress-fill"></i><span class="marker" id="progress-marker">🤿</span><span class="end">🎄</span></div>
+    <p class="progress-label" id="progress-label"></p>
+  </section>
+
+  <section class="card">
+    <h2>Season standings <small id="season-note"></small></h2>
+    <table id="standings">
+      <thead><tr><th>#</th><th>Diver</th><th>Total</th><th>Avg</th><th>Wins</th><th>Dives</th></tr></thead>
+      <tbody id="season"></tbody>
+    </table>
+  </section>
+
+  <section class="card" id="me" hidden></section>
 
   <section class="card" id="pot" hidden>
     <h2>🏆 Prize pot</h2>
@@ -254,18 +273,6 @@
       <div class="fact"><span class="e">🎄</span><span class="k">Final dive</span><span class="v">Christmas Day</span></div>
       <div class="fact"><span class="e">🎁</span><span class="k">Prizes handed out</span><span class="v">Boxing Day</span></div>
     </div>
-    <div class="count" id="count"></div>
-    <p class="count-label" id="count-label"></p>
-    <div class="progress"><i id="progress-fill"></i><span class="marker" id="progress-marker">🤿</span><span class="end">🎄</span></div>
-    <p class="progress-label" id="progress-label"></p>
-  </section>
-
-  <section class="card">
-    <h2>Season standings <small id="season-note"></small></h2>
-    <table id="standings">
-      <thead><tr><th>#</th><th>Diver</th><th>Avg</th><th>Wins</th><th>Dives</th></tr></thead>
-      <tbody id="season"></tbody>
-    </table>
   </section>
 
   <section class="card" id="history-box" hidden>
@@ -322,13 +329,30 @@ function standings(i) {
     }
     for (const a of dive.awards || []) for (const n of a.who.split(/,\s*/)) if (t[n]) { const k = `${a.icon} ${a.label}`; t[n].awards[k] = (t[n].awards[k] || 0) + 1; }
   }
-  return rank(Object.values(t).map(s => ({ ...s, avg: Math.round(s.sum / s.dives) })), s => s.avg * 1000 + s.wins);
+  return rank(Object.values(t).map(s => ({ ...s, avg: Math.round(s.sum / s.dives) })), s => s.sum * 1000 + s.wins);
 }
 const iconsFor = dive => {
   const m = {};
   for (const a of dive.awards || []) for (const n of a.who.split(/,\s*/)) (m[n] ??= []).push(a.icon);
   return m;
 };
+
+// The two or three most interesting things about dive i, most notable first.
+function dayStats(i) {
+  const d = dives[i], today = rank(Object.entries(d.scores).map(([name, score]) => ({ name, score })), e => e.score), out = [];
+  const past = {};  // each diver's earlier scores
+  for (const dive of dives.slice(0, i)) for (const [n, sc] of Object.entries(dive.scores)) (past[n] ??= []).push(sc);
+  const winners = today.filter(e => e.pos === 1), runnerUp = today.find(e => e.pos > 1);
+  const allPast = Object.values(past).flat();
+  if (allPast.length && today[0].score > Math.max(...allPast)) out.push(['🚀 New season record', `${winners.map(e => e.name).join(' & ')} ${today[0].score}`]);
+  else if (winners.length === 1 && runnerUp) out.push(['🏁 Won by', `${winners[0].name} +${today[0].score - runnerUp.score}`]);
+  const pbs = today.filter(e => (past[e.name] || []).length >= 2 && e.score > Math.max(...past[e.name]) && !(out[0]?.[0].includes('record') && e.pos === 1));
+  if (pbs.length) out.push(['💪 Personal best', pbs.map(e => e.name).join(', ')]);
+  const moves = today.filter(e => past[e.name]).map(e => ({ name: e.name, by: e.score - past[e.name].at(-1) })).sort((a, b) => b.by - a.by);
+  if (moves.length && moves[0].by > 0) out.push(['📈 Biggest climb', `${moves[0].name} +${moves[0].by}`]);
+  if (moves.length > 1 && moves.at(-1).by < 0) out.push(['📉 Biggest drop', `${moves.at(-1).name} ${moves.at(-1).by}`.replace('-', '−')]);
+  return out.slice(0, 3);
+}
 
 function countUp(el, to) {
   if (calm) { el.textContent = to; return; }
@@ -372,19 +396,19 @@ function render() {
       !d.grids?.[e.name] && h('span', { class: 'icons' }, (icons[e.name] || []).join(' ')), score);
   }));
   $('avg').replaceChildren('🌊 Group average ', h('b', null, Math.round(entries.reduce((s, e) => s + e.score, 0) / entries.length)));
-  $('awards').replaceChildren(...(d.awards || []).map(a => h('span', { class: 'award' }, `${a.icon} ${a.label}: `, h('b', null, a.who))));
+  $('awards').replaceChildren(...dayStats(shown).map(([label, who]) => h('span', { class: 'award' }, `${label}: `, h('b', null, who))), ...(d.awards || []).map(a => h('span', { class: 'award' }, `${a.icon} ${a.label}: `, h('b', null, a.who))));
 
   // Season standings (always the whole season), with movement since the dive before.
   const last = dives.length - 1, table = standings(last), before = last ? Object.fromEntries(standings(last - 1).map(s => [s.name, s.pos])) : {};
   $('season-note').textContent = 'tap a diver for their stats';
   $('season').replaceChildren(...table.map(s => {
-    const was = before[s.name], gap = table[0].avg - s.avg;
+    const was = before[s.name], gap = table[0].sum - s.sum;
     const mv = was && was !== s.pos ? h('span', { class: 'mv ' + (was > s.pos ? 'up' : 'down') }, was > s.pos ? `▲${was - s.pos}` : `▼${s.pos - was}`) : null;
     return h('tr', { class: s.name === me ? 'me' : null, onclick: () => openSheet(s.name) },
       h('td', null, s.pos, mv),
       h('td', null, h('span', { class: 'who' }, h('span', { class: 'creature' }, creature[s.name]),
-        h('span', null, s.name, h('small', null, s.pos === 1 ? 'leading the season' : gap ? `${gap} behind` : 'level on average')))),
-      h('td', null, s.avg), h('td', null, s.wins), h('td', null, s.dives));
+        h('span', null, s.name, h('small', null, s.pos === 1 ? 'leading' : gap ? `${gap} behind` : 'level on points')))),
+      h('td', null, s.sum), h('td', null, s.avg), h('td', null, s.wins), h('td', null, s.dives));
   }));
 
   $('history-box').hidden = dives.length < 2;
@@ -398,20 +422,21 @@ function render() {
       })));
   }
   renderMe();
-  if (latest && !celebrated) { celebrated = true; setTimeout(celebrate, 1300); }
 }
 
 // ---------- prize pot (always the live season, whatever dive is on screen) ----------
 function renderPot() {
   const table = standings(dives.length - 1), stake = data.stake;
-  if (!stake) return;
-  $('pot').hidden = false;
-  countUp($('pot-amount'), stake * table.length);
-  $('pot-stake').textContent = `£${stake} a head × ${table.length} divers`;
-  const leaders = table.filter(s => s.pos === 1).map(s => `${creature[s.name]} ${s.name}`);
-  const over = data.seasonEnd && dives.at(-1).date >= data.seasonEnd;
-  $('pot-holder').replaceChildren(over ? '🏆 Season champion: ' : 'Leading the race for the pot: ', h('b', null, leaders.join(' & ')));
+  if (stake) {
+    $('pot').hidden = false;
+    countUp($('pot-amount'), stake * table.length);
+    $('pot-stake').textContent = `£${stake} a head × ${table.length} divers · highest total takes it`;
+    const leaders = table.filter(s => s.pos === 1).map(s => `${creature[s.name]} ${s.name}`);
+    const over = data.seasonEnd && dives.at(-1).date >= data.seasonEnd;
+    $('pot-holder').replaceChildren(over ? '🏆 Season champion: ' : 'Leading the race for the pot: ', h('b', null, leaders.join(' & ')));
+  }
   if (!data.seasonEnd) return;
+  $('countdown').hidden = false;
   const first = day(dives[0].date), end = day(data.seasonEnd), last = day(dives.at(-1).date);
   const total = Math.round((end - first) / 864e5) + 1, done = Math.min(total, Math.round((last - first) / 864e5) + 1);
   const pct = total > 1 ? (done - 1) / (total - 1) * 100 : 100;
@@ -445,8 +470,8 @@ function renderMe() {
   const leader = table[0], next = table.filter(s => s.pos < mine.pos).at(-1), chaser = table.find(s => s.pos > mine.pos);
   const today = rank(Object.entries(dives.at(-1).scores).map(([name, score]) => ({ name, score })), e => e.score).find(e => e.name === me);
   let line;
-  if (mine.pos === 1) line = chaser ? `You're top of the season, ${mine.avg - chaser.avg} clear of ${chaser.name}. The pot is yours to lose.` : `You're top of the season. The pot is yours to lose.`;
-  else line = `You're ${ORD(mine.pos)} in the season: ${next.avg - mine.avg} behind ${next.name}` + (next !== leader ? `, ${leader.avg - mine.avg} off ${leader.name} and the pot.` : ' and the pot.');
+  if (mine.pos === 1) line = chaser ? `You're top of the season, ${mine.sum - chaser.sum} clear of ${chaser.name}. The pot is yours to lose.` : `You're top of the season. The pot is yours to lose.`;
+  else line = `You're ${ORD(mine.pos)} in the season: ${next.sum - mine.sum} behind ${next.name}` + (next !== leader ? `, ${leader.sum - mine.sum} off ${leader.name} and the pot.` : ' and the pot.');
   box.replaceChildren(
     h('p', { class: 'big' }, `${creature[me]} ${me}`, today ? ` · ${MEDALS[today.pos - 1] || ORD(today.pos)} today with ${today.score}` : ' · no dive logged today'),
     h('p', { class: 'dim' }, line, ' ', h('button', { class: 'link', onclick: () => setMe(null) }, 'not you?')));
@@ -470,8 +495,8 @@ function openSheet(name) {
   sheet.replaceChildren(
     h('span', { class: 'creature' }, creature[name]),
     h('h3', null, name),
-    h('p', { class: 'tag' }, s.pos === 1 ? '👑 Leading the season' : `${ORD(s.pos)} in the season · ${table[0].avg - s.avg} off the lead`),
-    h('div', { class: 'stats' }, stat(s.avg, 'Season avg'), stat(s.best, 'Best dive'), stat(s.scores.at(-1), 'Last dive'), stat(s.wins, 'Wins'), stat(s.podiums, 'Podiums'), stat(s.dives, 'Dives')),
+    h('p', { class: 'tag' }, s.pos === 1 ? '👑 Leading the season' : `${ORD(s.pos)} in the season · ${table[0].sum - s.sum} off the lead`),
+    h('div', { class: 'stats' }, stat(s.sum, 'Total'), stat(s.avg, 'Average'), stat(s.best, 'Best dive'), stat(s.wins, 'Wins'), stat(s.podiums, 'Podiums'), stat(s.dives, 'Dives')),
     spark,
     h('p', { class: 'trophies' }, trophies.length ? trophies.join(' · ') : 'No awards yet. Plenty of ocean left.'),
     h('div', { class: 'actions' },
@@ -521,6 +546,7 @@ function showTab(which) {
     $('t-' + t).setAttribute('aria-selected', t === which);
   }
   scrollTo({ top: 0 });
+  if (which === 'today' && !celebrated) { celebrated = true; setTimeout(celebrate, 400); }
 }
 $('t-today').onclick = () => showTab('today');
 $('t-season').onclick = () => showTab('season');
