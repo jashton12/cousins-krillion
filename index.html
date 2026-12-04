@@ -67,7 +67,11 @@
   }
   h1 i { font-style: normal; display: inline-block; -webkit-text-fill-color: initial; color: initial; animation: bob 2.4s ease-in-out infinite alternate; }
   .sub { margin: 6px 0 0; color: var(--glow); letter-spacing: .22em; text-transform: uppercase; font-size: .72rem; font-weight: 600; }
-  .nav { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; }
+  .tabs { display: inline-flex; gap: 4px; margin-top: 14px; padding: 4px; border-radius: 999px; background: rgba(2,13,26,.55); border: 1px solid var(--line);
+    box-shadow: inset 0 2px 6px rgba(0,0,0,.35), 0 0 18px rgba(94,242,224,.12); }
+  .tabs button { border: 0; background: none; border-radius: 999px; padding: 8px 18px; font-weight: 700; color: var(--dim); transition: background .2s, color .2s; }
+  .tabs button[aria-selected="true"] { color: #2a0d04; background: linear-gradient(180deg, #ffd9c9, var(--krill)); box-shadow: 0 2px 10px rgba(255,122,89,.5), inset 0 1px 0 rgba(255,255,255,.6); }
+  .nav { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 14px; text-align: center; }
   .nav button { background: var(--glass); border: 1px solid var(--line); border-radius: 999px; width: 38px; height: 38px; font-size: 1.2rem; line-height: 1; }
   .nav button:disabled { opacity: .25; cursor: default; }
   .nav span { min-width: 11.5em; font-weight: 600; background: var(--glass); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; }
@@ -124,6 +128,8 @@
   .pod.p1 .creature { font-size: 3.5rem; }
   .pod .name { font-weight: 700; font-size: 1.08rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .pod .icons { font-size: .85rem; min-height: 1.2em; }
+  .grid { display: block; font-size: .68rem; letter-spacing: 1px; white-space: nowrap; line-height: 1.5; }
+  .pod .grid { font-size: clamp(.5rem, 2.9vw, .8rem); letter-spacing: 0; min-height: 0; margin: 2px 0; }
   .pod .score { font: 400 1.5rem/1.2 var(--display); font-variant-numeric: tabular-nums; margin-bottom: 6px; }
   .pod.p1 .score { font-size: 1.9rem; color: var(--gold); text-shadow: 0 0 18px rgba(255,209,102,.6); }
   .pod .block {
@@ -213,15 +219,20 @@
   <header>
     <h1><i>🦐</i> Krillion</h1>
     <p class="sub" id="sub">Leaderboard</p>
-    <div class="nav">
-      <button id="prev" aria-label="Previous dive">‹</button>
-      <span id="when">Diving…</span>
-      <button id="next" aria-label="Next dive">›</button>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="t-today" aria-selected="true" aria-controls="tab-today">🤿 Today</button>
+      <button role="tab" id="t-season" aria-selected="false" aria-controls="tab-season">🏆 Leaderboard</button>
     </div>
   </header>
 
   <section class="card" id="me" hidden></section>
 
+  <div id="tab-today" role="tabpanel">
+  <div class="nav">
+    <button id="prev" aria-label="Previous dive">‹</button>
+    <span id="when">Diving…</span>
+    <button id="next" aria-label="Next dive">›</button>
+  </div>
   <section class="card">
     <h2><span id="dive-title">Today's dive</span></h2>
     <div class="podium" id="podium"></div>
@@ -230,6 +241,9 @@
     <p class="avg" id="avg"></p>
     <div class="awards" id="awards"></div>
   </section>
+  </div>
+
+  <div id="tab-season" role="tabpanel" hidden>
 
   <section class="card" id="pot" hidden>
     <h2>🏆 Prize pot</h2>
@@ -258,6 +272,8 @@
     <h2>Every dive</h2>
     <div class="scroll"><table id="history"></table></div>
   </section>
+
+  </div>
 
   <footer id="footer"></footer>
 </main>
@@ -342,7 +358,7 @@ function render() {
       h('span', { class: 'crown' }, e.pos === 1 ? '👑' : ''),
       h('span', { class: 'creature' }, creature[e.name]),
       h('span', { class: 'name' }, e.name),
-      h('span', { class: 'icons' }, (icons[e.name] || []).join(' ')),
+      d.grids?.[e.name] ? h('span', { class: 'icons grid' }, d.grids[e.name]) : h('span', { class: 'icons' }, (icons[e.name] || []).join(' ')),
       score,
       h('span', { class: 'block' }, e.pos));
   }));
@@ -352,14 +368,15 @@ function render() {
     return h('button', { class: 'row' + (e.name === me ? ' me' : ''), onclick: () => openSheet(e.name) },
       h('span', { class: 'bar', style: `width:${top > 0 ? Math.max(0, e.score) / top * 100 : 0}%` }),
       h('span', { class: 'pos' }, e.pos), h('span', { class: 'creature' }, creature[e.name]),
-      h('span', { class: 'name' }, e.name), h('span', { class: 'icons' }, (icons[e.name] || []).join(' ')), score);
+      h('span', { class: 'name' }, e.name, d.grids?.[e.name] && h('span', { class: 'grid' }, d.grids[e.name])),
+      !d.grids?.[e.name] && h('span', { class: 'icons' }, (icons[e.name] || []).join(' ')), score);
   }));
   $('avg').replaceChildren('🌊 Group average ', h('b', null, Math.round(entries.reduce((s, e) => s + e.score, 0) / entries.length)));
   $('awards').replaceChildren(...(d.awards || []).map(a => h('span', { class: 'award' }, `${a.icon} ${a.label}: `, h('b', null, a.who))));
 
-  // Season standings up to the dive on screen, with movement since the dive before.
-  const table = standings(shown), before = shown ? Object.fromEntries(standings(shown - 1).map(s => [s.name, s.pos])) : {};
-  $('season-note').textContent = latest ? 'tap a diver for their stats' : `after dive #${d.dive}`;
+  // Season standings (always the whole season), with movement since the dive before.
+  const last = dives.length - 1, table = standings(last), before = last ? Object.fromEntries(standings(last - 1).map(s => [s.name, s.pos])) : {};
+  $('season-note').textContent = 'tap a diver for their stats';
   $('season').replaceChildren(...table.map(s => {
     const was = before[s.name], gap = table[0].avg - s.avg;
     const mv = was && was !== s.pos ? h('span', { class: 'mv ' + (was > s.pos ? 'up' : 'down') }, was > s.pos ? `▲${was - s.pos}` : `▼${s.pos - was}`) : null;
@@ -497,6 +514,16 @@ function fillSea() {
     sea.append(fish);
   });
 }
+
+function showTab(which) {
+  for (const t of ['today', 'season']) {
+    $('tab-' + t).hidden = t !== which;
+    $('t-' + t).setAttribute('aria-selected', t === which);
+  }
+  scrollTo({ top: 0 });
+}
+$('t-today').onclick = () => showTab('today');
+$('t-season').onclick = () => showTab('season');
 
 $('prev').onclick = () => { if (shown > 0) { shown--; render(); } };
 $('next').onclick = () => { if (shown < dives.length - 1) { shown++; render(); } };
