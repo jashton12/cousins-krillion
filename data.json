@@ -179,9 +179,15 @@
         "Billy": 170,
         "Gemma": 300,
         "Liane": 300,
-        "Freya": 345
+        "Freya": 345,
+        "Charlie": 300
       },
       "awards": [
+        {
+          "icon": "🌟",
+          "label": "KRILLION!",
+          "who": "Charlie"
+        },
         {
           "icon": "🏮",
           "label": "Lantern spotted",
@@ -199,7 +205,8 @@
         "Billy": "🫧🦑🐟⬛🦑⬛🫧",
         "Gemma": "🐟🐟🦑🐟🐟🦑🦑",
         "Liane": "🦑🐟🦑🐟🐟🦑🐟",
-        "Freya": "🫧🏮🦑🫧🦑🦑🦑"
+        "Freya": "🫧🏮🦑🫧🦑🦑🦑",
+        "Charlie": "🫧🌟🦑🫧🦑🐟🐟"
       }
     }
   ]

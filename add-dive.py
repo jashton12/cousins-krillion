@@ -15,7 +15,7 @@ here = pathlib.Path(__file__).resolve().parent
 data_file = here / "data.json"
 text = sys.stdin.read()
 today = datetime.date.today()
-GRID_AWARDS = [("🏮", "Lantern spotted"), ("⬛", "Blanks")]  # awards read straight off the emoji grids
+GRID_AWARDS = [("🌟", "KRILLION!"), ("🏮", "Lantern spotted"), ("⬛", "Blanks")]  # awards read straight off the emoji grids
 
 scores, grids, awards = {}, {}, []
 shares = list(re.finditer(
@@ -26,6 +26,9 @@ if shares:  # WhatsApp chat
         sys.exit(f"That chat has more than one dive in it ({sorted(numbers)}). Paste one day at a time.")
     number = numbers.pop()
     date = datetime.date(int(shares[0].group(3)), int(shares[0].group(2)), int(shares[0].group(1)))
+    existing = next((d for d in json.loads(data_file.read_text())["dives"] if d["dive"] == number), None)
+    if existing:  # already logged: this paste adds to / corrects that day
+        scores.update(existing["scores"]); grids.update(existing.get("grids", {}))
     for m in shares:  # a re-post replaces that person's earlier one
         name = m.group(4).split()[0]
         scores[name] = int(m.group(6))

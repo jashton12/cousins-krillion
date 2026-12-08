@@ -165,6 +165,12 @@
   .awards:empty { display: none; }
   .award { background: rgba(2,13,26,.45); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: .9rem; }
   .award b { font-weight: 700; color: var(--gold); }
+  .krillion { position: relative; overflow: hidden; text-align: center; margin: 0 0 14px; padding: 12px 10px; border-radius: 16px; border: 1px solid rgba(255,209,102,.7);
+    background: linear-gradient(135deg, rgba(255,209,102,.35), rgba(255,122,89,.25)); box-shadow: 0 0 24px rgba(255,209,102,.35); }
+  .krillion::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.3) 50%, transparent 60%); transform: translateX(-100%); animation: shine 3s ease-in-out infinite; pointer-events: none; }
+  .krillion strong { display: block; font: 400 1.6rem/1.1 var(--display); color: var(--gold); text-shadow: 0 3px 0 #8a5a00, 0 0 20px rgba(255,209,102,.6); }
+  .krillion span { font-weight: 600; }
+  .stars { color: var(--gold); font-size: .8rem; margin-left: 4px; }
 
   /* ---------- tables ---------- */
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -237,6 +243,7 @@
   </div>
   <section class="card">
     <h2><span id="dive-title">Today's dive</span></h2>
+    <div class="krillion" id="krillion" hidden></div>
     <div class="podium" id="podium"></div>
     <div class="floor"></div>
     <div id="rest"></div>
@@ -396,7 +403,10 @@ function render() {
       !d.grids?.[e.name] && h('span', { class: 'icons' }, (icons[e.name] || []).join(' ')), score);
   }));
   $('avg').replaceChildren('🌊 Group average ', h('b', null, Math.round(entries.reduce((s, e) => s + e.score, 0) / entries.length)));
-  $('awards').replaceChildren(...dayStats(shown).map(([label, who]) => h('span', { class: 'award' }, `${label}: `, h('b', null, who))), ...(d.awards || []).map(a => h('span', { class: 'award' }, `${a.icon} ${a.label}: `, h('b', null, a.who))));
+  const kr = (d.awards || []).find(a => a.icon === '🌟');
+  $('krillion').hidden = !kr;
+  if (kr) $('krillion').replaceChildren(h('strong', null, '🌟 KRILLION! 🌟'), h('span', null, `${kr.who.replace(/, ([^,]*)$/, ' and $1')} found the Krillion answer!`));
+  $('awards').replaceChildren(...dayStats(shown).map(([label, who]) => h('span', { class: 'award' }, `${label}: `, h('b', null, who))), ...(d.awards || []).filter(a => a.icon !== '🌟').map(a => h('span', { class: 'award' }, `${a.icon} ${a.label}: `, h('b', null, a.who))));
 
   // Season standings (always the whole season), with movement since the dive before.
   const last = dives.length - 1, table = standings(last), before = last ? Object.fromEntries(standings(last - 1).map(s => [s.name, s.pos])) : {};
@@ -407,7 +417,7 @@ function render() {
     return h('tr', { class: s.name === me ? 'me' : null, onclick: () => openSheet(s.name) },
       h('td', null, s.pos, mv),
       h('td', null, h('span', { class: 'who' }, h('span', { class: 'creature' }, creature[s.name]),
-        h('span', null, s.name, h('small', null, s.pos === 1 ? 'leading' : gap ? `${gap} behind` : 'level on points')))),
+        h('span', null, s.name, s.awards['🌟 KRILLION!'] && h('span', { class: 'stars', title: 'Krillions found' }, '🌟'.repeat(s.awards['🌟 KRILLION!'])), h('small', null, s.pos === 1 ? 'leading' : gap ? `${gap} behind` : 'level on points')))),
       h('td', null, s.sum), h('td', null, s.avg), h('td', null, s.wins), h('td', null, s.dives));
   }));
 
