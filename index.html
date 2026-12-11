@@ -209,7 +209,26 @@
   .stats div { background: rgba(2,13,26,.45); border-radius: 12px; padding: 8px 4px; }
   .stats b { display: block; font: 400 1.3rem var(--display); color: var(--gold); }
   .stats span { font-size: .65rem; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
-  .spark { width: 100%; height: 60px; margin-top: 12px; }
+  dialog { max-height: 88vh; overflow-y: auto; overscroll-behavior: contain; }
+  dialog h4 { margin: 18px 0 8px; font: 400 .85rem var(--display); letter-spacing: .08em; color: var(--krill); text-align: left; }
+  .tally { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+  .tally div { background: rgba(2,13,26,.45); border-radius: 10px; padding: 6px 2px; }
+  .tally .e { display: block; font-size: 1.2rem; }
+  .tally b { display: block; font: 400 1.05rem var(--display); }
+  .tally small { display: block; font-size: .6rem; color: var(--dim); }
+  .log { text-align: left; }
+  .day { background: rgba(2,13,26,.4); border-radius: 12px; padding: 8px 10px; }
+  .day + .day { margin-top: 6px; }
+  .day header { display: flex; align-items: baseline; gap: 8px; margin: 0 0 6px; text-align: left; }
+  .day header .d { flex: 1; color: var(--dim); font-size: .82rem; }
+  .day header .p { font-size: .82rem; font-weight: 600; }
+  .day header b { font: 400 1.15rem var(--display); color: var(--gold); min-width: 2.6em; text-align: right; }
+  .qs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
+  .qs span { background: rgba(255,255,255,.06); border-radius: 7px; padding: 2px 0 1px; font-size: 1rem; line-height: 1.2; }
+  .qs small { display: block; font: 600 .66rem "Fredoka", sans-serif; color: var(--dim); }
+  .qs .hi { background: rgba(255,209,102,.22); } .qs .hi small { color: var(--gold); }
+  .qs .zero { background: rgba(255,120,120,.12); }
+  .nogrid { margin: 0; font-size: .78rem; color: var(--dim); font-style: italic; }
   .trophies { margin: 12px 0 0; color: var(--dim); font-size: .92rem; }
   .actions { display: flex; gap: 8px; justify-content: center; margin-top: 16px; }
   .btn { border: 1px solid var(--line); background: rgba(255,255,255,.08); border-radius: 999px; padding: 8px 18px; font-weight: 600; }
@@ -493,26 +512,38 @@ function openSheet(name) {
   const table = standings(dives.length - 1), s = table.find(x => x.name === name), sheet = $('sheet');
   if (!s) return;
   const stat = (v, k) => h('div', null, h('b', null, v), h('span', null, k));
-  let spark = null;
-  if (s.scores.length > 1) {
-    const lo = Math.min(...s.scores), hi = Math.max(...s.scores), span = hi - lo || 1;
-    const pts = s.scores.map((v, i) => `${(i / (s.scores.length - 1) * 96 + 2).toFixed(1)},${(26 - (v - lo) / span * 22).toFixed(1)}`).join(' ');
-    spark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    spark.setAttribute('viewBox', '0 0 100 30'); spark.setAttribute('preserveAspectRatio', 'none'); spark.setAttribute('class', 'spark');
-    spark.innerHTML = `<polyline points="${pts}" fill="none" stroke="#5ef2e0" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
-  }
+  const POINTS = data.points || {};
+  const split = g => [...new Intl.Segmenter().segment(g)].map(x => x.segment).filter(x => x in POINTS);
+  // Every dive this diver has done, newest first, with their place that day and each answer's points.
+  const tally = Object.fromEntries(Object.keys(POINTS).map(e => [e, 0]));
+  let answered = 0, worst = Infinity;
+  const days = [...dives].reverse().filter(d => name in d.scores).map(d => {
+    const day = rank(Object.entries(d.scores).map(([n, sc]) => ({ name: n, score: sc })), e => e.score).find(e => e.name === name);
+    const grid = d.grids?.[name] ? split(d.grids[name]) : null;
+    worst = Math.min(worst, day.score);
+    if (grid) { grid.forEach(e => tally[e]++); answered += grid.length; }
+    return h('div', { class: 'day' },
+      h('header', null, h('span', { class: 'd' }, `#${d.dive} · ${fmtDate(d.date)}`), h('span', { class: 'p' }, `${MEDALS[day.pos - 1] || ORD(day.pos)} of ${Object.keys(d.scores).length}`), h('b', null, day.score)),
+      grid ? h('div', { class: 'qs' }, grid.map(e => h('span', { class: POINTS[e] >= 85 ? 'hi' : POINTS[e] === 0 ? 'zero' : null }, e, h('small', null, POINTS[e]))))
+           : h('p', { class: 'nogrid' }, 'Total only: no question breakdown for this dive.'));
+  });
+  const LABELS = { '🌟': 'Krillion', '🏮': 'Lantern', '🦑': 'Squid', '🐟': 'Fish', '🫧': 'Bubble', '⬛': 'Blank' };
   const trophies = Object.entries(s.awards).map(([k, n]) => n > 1 ? `${k} ×${n}` : k);
   sheet.replaceChildren(
     h('span', { class: 'creature' }, creature[name]),
     h('h3', null, name),
     h('p', { class: 'tag' }, s.pos === 1 ? '👑 Leading the season' : `${ORD(s.pos)} in the season · ${table[0].sum - s.sum} off the lead`),
-    h('div', { class: 'stats' }, stat(s.sum, 'Total'), stat(s.avg, 'Average'), stat(s.best, 'Best dive'), stat(s.wins, 'Wins'), stat(s.podiums, 'Podiums'), stat(s.dives, 'Dives')),
-    spark,
+    h('div', { class: 'stats' }, stat(s.sum, 'Total'), stat(s.avg, 'Average'), stat(s.dives, 'Dives'), stat(s.best, 'Best dive'), stat(worst, 'Worst dive'), stat(s.wins, 'Wins'), stat(s.podiums, 'Podiums'),
+      stat(answered ? Math.round(Object.entries(tally).reduce((t, [e, n]) => t + POINTS[e] * n, 0) / answered) : '–', 'Pts / answer'), stat(answered, 'Answers')),
+    ...(answered ? [h('h4', null, 'Every answer'), h('div', { class: 'tally' }, Object.entries(tally).map(([e, n]) => h('div', null, h('span', { class: 'e' }, e), h('b', null, n), h('small', null, `${LABELS[e] || ''} · ${POINTS[e]}`))))] : []),
     h('p', { class: 'trophies' }, trophies.length ? trophies.join(' · ') : 'No awards yet. Plenty of ocean left.'),
+    h('h4', null, 'Dive by dive'),
+    h('div', { class: 'log' }, days),
     h('div', { class: 'actions' },
       name !== me && h('button', { class: 'btn primary', onclick: () => { sheet.close(); setMe(name); } }, 'This is me'),
       h('button', { class: 'btn', onclick: () => sheet.close() }, 'Back to the surface')));
   sheet.showModal();
+  sheet.scrollTop = 0;
 }
 $('sheet').onclick = e => { if (e.target === $('sheet')) $('sheet').close(); };
 
