@@ -170,6 +170,12 @@
   .krillion::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.3) 50%, transparent 60%); transform: translateX(-100%); animation: shine 3s ease-in-out infinite; pointer-events: none; }
   .krillion strong { display: block; font: 400 1.6rem/1.1 var(--display); color: var(--gold); text-shadow: 0 3px 0 #8a5a00, 0 0 20px rgba(255,209,102,.6); }
   .krillion span { font-weight: 600; }
+  .banner { position: relative; overflow: hidden; text-align: center; margin: 0 0 10px; padding: 10px; border-radius: 16px; border: 1px solid rgba(94,242,224,.55);
+    background: linear-gradient(135deg, rgba(94,242,224,.22), rgba(10,90,122,.35)); box-shadow: 0 0 18px rgba(94,242,224,.2); }
+  .banner.cold { border-color: rgba(150,180,255,.5); background: linear-gradient(135deg, rgba(120,150,255,.2), rgba(10,40,90,.4)); box-shadow: none; }
+  .banner strong { display: block; font: 400 1.15rem/1.15 var(--display); color: var(--glow); }
+  .banner.cold strong { color: #b9c8ff; }
+  .banner span { font-weight: 600; font-size: .92rem; }
   .stars { color: var(--gold); font-size: .8rem; margin-left: 4px; }
 
   /* ---------- tables ---------- */
@@ -263,6 +269,7 @@
   <section class="card">
     <h2><span id="dive-title">Today's dive</span></h2>
     <div class="krillion" id="krillion" hidden></div>
+    <div id="banners" style="margin-bottom:14px"></div>
     <div class="podium" id="podium"></div>
     <div class="floor"></div>
     <div id="rest"></div>
@@ -363,6 +370,31 @@ const iconsFor = dive => {
   return m;
 };
 
+// Headline banners for dive i: only when the day is genuinely notable. At most two.
+function dayBanners(i) {
+  const d = dives[i], vals = Object.values(d.scores), out = [];
+  const avgOf = dv => { const v = Object.values(dv.scores); return v.reduce((a, b) => a + b, 0) / v.length; };
+  const avg = avgOf(d), prev = dives.slice(0, i), prevAvgs = prev.map(avgOf);
+  const sorted = [...vals].sort((a, b) => b - a), spread = sorted[0] - sorted.at(-1);
+  const prevSpread = prev.map(dv => { const v = Object.values(dv.scores); return Math.max(...v) - Math.min(...v); });
+  const topNames = Object.entries(d.scores).filter(([, v]) => v === sorted[0]).map(([n]) => n);
+  const list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : a[0];
+  if (prev.length >= 2 && avg > Math.max(...prevAvgs)) out.push({ big: '🌊 Best group dive yet', text: `Group average ${Math.round(avg)}, the highest of the season.` });
+  if (prev.length >= 2 && avg < Math.min(...prevAvgs)) out.push({ cold: true, big: '🥶 Toughest dive yet', text: `Group average just ${Math.round(avg)}, the lowest of the season.` });
+  if (topNames.length >= 3) out.push({ big: `🤝 ${topNames.length}-way tie at the top`, text: `${list(topNames)} all on ${sorted[0]}.` });
+  else if (topNames.length === 2) out.push({ big: '📸 Dead heat', text: `${list(topNames)} share the win on ${sorted[0]}.` });
+  else if (sorted[0] - sorted[1] <= 5) out.push({ big: '📸 Photo finish', text: `${topNames[0]} wins by just ${sorted[0] - sorted[1]}.` });
+  else if (sorted[0] - sorted[1] >= 80) out.push({ big: '🚀 Runaway win', text: `${topNames[0]} clear by ${sorted[0] - sorted[1]}.` });
+  if (prev.length >= 2 && spread < Math.min(...prevSpread)) out.push({ big: '🐟 Tightest shoal yet', text: `Everyone within ${spread} points of each other.` });
+  if (sorted.at(-1) >= 300) out.push({ big: '💯 Everyone 300+', text: 'Not a bad dive in the whole group.' });
+  // Change of season leader.
+  if (i > 0) {
+    const was = standings(i - 1).filter(t => t.pos === 1).map(t => t.name), now = standings(i).filter(t => t.pos === 1).map(t => t.name);
+    if (now.join() !== was.join() && !now.every(n => was.includes(n))) out.unshift({ big: '👑 New season leader', text: `${list(now)} ${now.length > 1 ? 'are' : 'is'} top of the table.` });
+  }
+  return out.slice(0, 2);
+}
+
 // The two or three most interesting things about dive i, most notable first.
 function dayStats(i) {
   const d = dives[i], today = rank(Object.entries(d.scores).map(([name, score]) => ({ name, score })), e => e.score), out = [];
@@ -422,6 +454,7 @@ function render() {
       !d.grids?.[e.name] && h('span', { class: 'icons' }, (icons[e.name] || []).join(' ')), score);
   }));
   $('avg').replaceChildren('🌊 Group average ', h('b', null, Math.round(entries.reduce((s, e) => s + e.score, 0) / entries.length)));
+  $('banners').replaceChildren(...dayBanners(shown).map(b => h('div', { class: 'banner' + (b.cold ? ' cold' : '') }, h('strong', null, b.big), h('span', null, b.text))));
   const kr = (d.awards || []).find(a => a.icon === '🌟');
   $('krillion').hidden = !kr;
   if (kr) $('krillion').replaceChildren(h('strong', null, '🌟 KRILLION! 🌟'), h('span', null, `${kr.who.replace(/, ([^,]*)$/, ' and $1')} found the Krillion answer!`));
