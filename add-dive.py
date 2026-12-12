@@ -56,6 +56,13 @@ else:  # leaderboard summary
         sys.exit("Couldn't find any 'Name — score' lines.")
 
 data = json.loads(data_file.read_text())
+points = data.get("points", {})
+for name, g in grids.items():  # check each emoji row adds up to the score; flags new emoji
+    odd = sorted({c for c in re.findall(r"[^\u200d\ufe0f]", g) if c not in points})
+    if odd:
+        print(f"  {name}: unknown emoji {' '.join(odd)}. Add it to \"points\" in data.json.")
+    elif sum(points[c] for c in re.findall(r"[^\u200d\ufe0f]", g)) != scores[name]:
+        print(f"  {name}: emoji row doesn't add up to {scores[name]}.")
 known = {n for d in data["dives"] if d["dive"] != number for n in d["scores"]}
 dive = {"dive": number, "date": date.isoformat(), "scores": scores, "awards": awards}
 if grids:

@@ -527,7 +527,7 @@ function openSheet(name) {
       grid ? h('div', { class: 'qs' }, grid.map(e => h('span', { class: POINTS[e] >= 85 ? 'hi' : POINTS[e] === 0 ? 'zero' : null }, e, h('small', null, POINTS[e]))))
            : h('p', { class: 'nogrid' }, 'Total only: no question breakdown for this dive.'));
   });
-  const LABELS = { '🌟': 'Krillion', '🏮': 'Lantern', '🦑': 'Squid', '🐟': 'Fish', '🫧': 'Bubble', '⬛': 'Blank' };
+  const LABELS = { '🌟': 'Krillion', '🤡': 'Clown', '🏮': 'Lantern', '🦑': 'Squid', '🐟': 'Fish', '🫧': 'Bubble', '⬛': 'Blank' };
   const trophies = Object.entries(s.awards).map(([k, n]) => n > 1 ? `${k} ×${n}` : k);
   sheet.replaceChildren(
     h('span', { class: 'creature' }, creature[name]),
@@ -535,7 +535,7 @@ function openSheet(name) {
     h('p', { class: 'tag' }, s.pos === 1 ? '👑 Leading the season' : `${ORD(s.pos)} in the season · ${table[0].sum - s.sum} off the lead`),
     h('div', { class: 'stats' }, stat(s.sum, 'Total'), stat(s.avg, 'Average'), stat(s.dives, 'Dives'), stat(s.best, 'Best dive'), stat(worst, 'Worst dive'), stat(s.wins, 'Wins'), stat(s.podiums, 'Podiums'),
       stat(answered ? Math.round(Object.entries(tally).reduce((t, [e, n]) => t + POINTS[e] * n, 0) / answered) : '–', 'Pts / answer'), stat(answered, 'Answers')),
-    ...(answered ? [h('h4', null, 'Every answer'), h('div', { class: 'tally' }, Object.entries(tally).map(([e, n]) => h('div', null, h('span', { class: 'e' }, e), h('b', null, n), h('small', null, `${LABELS[e] || ''} · ${POINTS[e]}`))))] : []),
+    ...(answered ? [h('h4', null, 'Every answer'), h('div', { class: 'tally', style: `grid-template-columns:repeat(${Object.keys(tally).length},1fr)` }, Object.entries(tally).map(([e, n]) => h('div', null, h('span', { class: 'e' }, e), h('b', null, n), h('small', null, `${LABELS[e] || ''} · ${POINTS[e]}`))))] : []),
     h('p', { class: 'trophies' }, trophies.length ? trophies.join(' · ') : 'No awards yet. Plenty of ocean left.'),
     h('h4', null, 'Dive by dive'),
     h('div', { class: 'log' }, days),
