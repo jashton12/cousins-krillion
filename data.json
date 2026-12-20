@@ -585,6 +585,40 @@
         "Freya": "🫧🐟🫧🐟🫧⬛🦑",
         "Charlie": "🏮🐟🦑🦑🏮🐟🦑"
       }
+    },
+    {
+      "dive": 158,
+      "date": "2026-12-20",
+      "scores": {
+        "Charlie": 360,
+        "Gemma": 335,
+        "Billy": 385,
+        "Sam": 405,
+        "Jack": 490,
+        "Freya": 390,
+        "Liane": 415
+      },
+      "awards": [
+        {
+          "icon": "🏮",
+          "label": "Lantern spotted",
+          "who": "Billy, Charlie, Freya, Gemma, Jack, Liane, Sam"
+        },
+        {
+          "icon": "⬛",
+          "label": "Blanks",
+          "who": "Sam"
+        }
+      ],
+      "grids": {
+        "Charlie": "🐟🏮🦑🏮🦑🫧🐟",
+        "Gemma": "🦑🏮🐟🦑🦑🐟🫧",
+        "Billy": "🦑🏮🐟🦑🦑🦑🐟",
+        "Sam": "🏮🏮🏮🦑🐟⬛🦑",
+        "Jack": "🏮🐟🏮🦑🏮🦑🏮",
+        "Freya": "🏮🏮🫧🦑🐟🦑🦑",
+        "Liane": "🦑🏮🦑🦑🐟🦑🦑"
+      }
     }
   ]
 }
