@@ -303,8 +303,8 @@
     <p class="stake" id="pot-stake"></p>
     <p class="holder" id="pot-holder"></p>
     <div class="facts">
-      <div class="fact"><span class="e">🎄</span><span class="k">Final dive</span><span class="v">Christmas Day</span></div>
-      <div class="fact"><span class="e">🎁</span><span class="k">Prizes handed out</span><span class="v">Boxing Day</span></div>
+      <div class="fact"><span class="e">🎄</span><span class="k">Final dive</span><span class="v">Boxing Day</span></div>
+      <div class="fact"><span class="e">🎁</span><span class="k">Prizes handed out</span><span class="v">After the final dive</span></div>
     </div>
   </section>
 
@@ -510,12 +510,12 @@ function renderPot() {
     const ms = end - Date.now();
     if (ms <= 0) {
       $('count').hidden = true;
-      $('count-label').textContent = Date.now() - end < 864e5 ? '🎄 The final dive is TODAY. Make it count.' : '🎁 Season over. See you at the Boxing Day prize-giving.';
+      $('count-label').textContent = Date.now() - end < 864e5 ? '🎄 The final dive is TODAY. Make it count.' : '🎁 Season over. Thanks for diving!';
       return;
     }
     const s = Math.floor(ms / 1000);
     [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].forEach((v, i) => { units[i].textContent = String(v).padStart(2, '0'); });
-    $('count-label').textContent = 'until the final dive on Christmas Day';
+    $('count-label').textContent = 'until the final dive on Boxing Day';
     setTimeout(tick, 1000);
   })();
 }
