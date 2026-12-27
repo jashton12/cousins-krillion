@@ -1,0 +1,55 @@
+{
+  "season": {
+    "name": "January 2027",
+    "start": "2026-12-27",
+    "end": "2027-01-31",
+    "firstDive": 165
+  },
+  "players": [
+    {
+      "name": "Sam",
+      "creature": "🦈"
+    },
+    {
+      "name": "Jack",
+      "creature": "🐙"
+    },
+    {
+      "name": "Billy",
+      "creature": "🐡"
+    },
+    {
+      "name": "Gemma",
+      "creature": "🐠"
+    },
+    {
+      "name": "Freya",
+      "creature": "🦑"
+    },
+    {
+      "name": "Liane",
+      "creature": "🐬"
+    },
+    {
+      "name": "Charlie",
+      "creature": "🐢"
+    }
+  ],
+  "points": {
+    "🌟": 100,
+    "🏮": 85,
+    "🦑": 60,
+    "🐟": 30,
+    "🤡": 15,
+    "🫧": 10,
+    "⬛": 0
+  },
+  "past": [
+    {
+      "name": "Christmas 2026",
+      "path": "christmas-2026/",
+      "blurb": "24 dives from 3 December to Boxing Day, with £35 in the pot."
+    }
+  ],
+  "dives": []
+}
