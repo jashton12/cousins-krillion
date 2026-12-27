@@ -8,31 +8,38 @@
   "players": [
     {
       "name": "Sam",
-      "creature": "🦈"
+      "creature": "🦈",
+      "photo": "photos/sam.jpg"
     },
     {
       "name": "Jack",
-      "creature": "🐙"
+      "creature": "🐙",
+      "photo": "photos/jack.jpg"
     },
     {
       "name": "Billy",
-      "creature": "🐡"
+      "creature": "🐡",
+      "photo": "photos/billy.jpg"
     },
     {
       "name": "Gemma",
-      "creature": "🐠"
+      "creature": "🐠",
+      "photo": "photos/gemma.jpg"
     },
     {
       "name": "Freya",
-      "creature": "🦑"
+      "creature": "🦑",
+      "photo": "photos/freya.jpg"
     },
     {
       "name": "Liane",
-      "creature": "🐬"
+      "creature": "🐬",
+      "photo": "photos/liane.jpg"
     },
     {
       "name": "Charlie",
-      "creature": "🐢"
+      "creature": "🐢",
+      "photo": "photos/charlie.jpg"
     }
   ],
   "points": {
@@ -51,5 +58,26 @@
       "blurb": "24 dives from 3 December to Boxing Day, with £35 in the pot."
     }
   ],
-  "dives": []
+  "dives": [
+    {
+      "dive": 165,
+      "date": "2026-12-27",
+      "scores": {
+        "Freya": 250,
+        "Billy": 220,
+        "Sam": 410,
+        "Liane": 445,
+        "Jack": 415,
+        "Gemma": 230
+      },
+      "grids": {
+        "Freya": "🦑🦑🐟🐟🐟🐟🫧",
+        "Billy": "⬛🦑🐟🐟🫧🦑🐟",
+        "Sam": "🏮🐟🦑🦑🏮🦑🐟",
+        "Liane": "🦑🦑🦑🦑🦑🦑🏮",
+        "Jack": "🦑🦑🦑🦑🏮🐟🦑",
+        "Gemma": "🫧🐟🦑🫧🐟🦑🐟"
+      }
+    }
+  ]
 }

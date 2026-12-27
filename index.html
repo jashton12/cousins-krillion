@@ -3,28 +3,509 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Krillion: January season coming soon</title>
-<meta name="theme-color" content="#a3d0ea">
-<meta property="og:title" content="❄️ Krillion: January season">
-<meta property="og:description" content="Coming soon.">
+<title>Krillion: the January season</title>
+<meta name="theme-color" content="#b9d9e6">
+<meta property="og:title" content="❄️ Krillion: the January season">
+<meta property="og:description" content="The cousins’ daily dive, 27 December to 31 January. No prize pot. Just glory.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>">
-<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600..800&family=Figtree:wght@500..700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Gabarito:wght@600..800&family=Figtree:wght@400..800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-content:center;text-align:center;padding:24px;color:#12303f;overflow:hidden;font:500 1.15rem/1.5 Figtree,system-ui,sans-serif;background:linear-gradient(#a3d0ea,#e4f3fa 70%)}
-main{position:relative;z-index:1;margin-bottom:16vh}
-h1{margin:0;font:800 clamp(3.6rem,17vw,7rem)/1 Gabarito,system-ui,sans-serif;letter-spacing:-.035em}
-p{margin:8px 0 0}.soon{font:700 1.6rem/1.3 Gabarito,system-ui,sans-serif}
-a{color:#0d567a;font-weight:600;display:inline-block;margin-top:22px;padding:8px}
-svg{position:fixed;left:0;bottom:0;width:100%;height:24vh}
-i{position:fixed;top:-10px;border-radius:50%;background:#fff;animation:f linear infinite}
-@keyframes f{to{transform:translate(30px,105vh)}}
-@media(prefers-reduced-motion:reduce){i{display:none}}
+  :root {
+    color-scheme: light;
+    --card: #ffffff; --tint: #eef5f9; --edge: #dbe8ef; --ink: #12303f; --soft: #557080; --accent: #146a92; --warm: #c4501b; --warm-bg: #fff0e6;
+    /* one colour per cousin, for life: -l on white, -d in the water */
+    --c1l: #1f74d6; --c2l: #e8602a; --c3l: #00a386; --c4l: #d99100; --c5l: #e2609a; --c6l: #007d15; --c7l: #6a4ce2;
+    --c1d: #338ced; --c2d: #e76624; --c3d: #00a888; --c4d: #d28e05; --c5d: #e24d8b; --c6d: #0aac23; --c7d: #9887ef;
+    --head: "Gabarito", "Arial Rounded MT Bold", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { background: #251f63; }
+  body { margin: 0; min-height: 100vh; color: var(--ink); overflow-x: hidden; font: 500 16px/1.5 "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: #251f63; }
+  body:has(#hole.shut) { background: linear-gradient(180deg, #1590bd 150px, #1467a5 560px, #203f8c 1000px, #251f63 1500px); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid #ffb27d; outline-offset: 2px; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* ---------- the sky follows the real time of day ---------- */
+  #sky { position: relative; height: 158px; overflow: hidden; text-align: center; --sky-ink: #12303f; background: linear-gradient(180deg, var(--s1), var(--s2) 85%); }
+  #sky[data-hour="dawn"]  { --s1: #a9cbe2; --s2: #ffd9c2; --glow: #fff3e2; --sunx: 7%; --suny: 50px; --hill: #dcebf4; }
+  #sky[data-hour="day"]   { --s1: #a3d0ea; --s2: #e4f3fa; --glow: #fffbef; --sunx: 95%; --suny: 30px; --hill: #d3e8f3; }
+  #sky[data-hour="dusk"]  { --s1: #5d7fae; --s2: #f3b9a4; --glow: #ffe3c4; --sunx: 93%; --suny: 58px; --hill: #cfdcec; --sky-ink: #fff; }
+  #sky[data-hour="night"] { --s1: #0a2038; --s2: #235a7c; --glow: #f1f7fb; --sunx: 93%; --suny: 32px; --hill: #a9c8da; --sky-ink: #fff; }
+  #sun { position: absolute; left: var(--sunx); top: var(--suny); width: 54px; height: 54px; margin: -27px; border-radius: 50%; background: var(--glow); box-shadow: 0 0 60px 22px color-mix(in srgb, var(--glow) 60%, transparent); }
+  #sky[data-hour="night"] #sun { width: 32px; height: 32px; margin: -16px; box-shadow: 0 0 40px 6px rgba(241,247,251,.35); }
+  #aurora { display: none; position: absolute; inset: 0; } #sky[data-hour="night"] #aurora { display: block; }
+  #aurora i { position: absolute; left: -20%; width: 140%; height: 80px; top: 58px; border-radius: 50%; filter: blur(26px); opacity: .42; background: linear-gradient(90deg, transparent, #4fe0b0 30%, #7fb4f5 65%, transparent); animation: aurora 14s ease-in-out infinite alternate; }
+  @keyframes aurora { from { transform: translateX(-6%) scaleY(.7); } to { transform: translateX(6%) scaleY(1.2); } }
+  .flake { position: absolute; top: -8px; border-radius: 50%; background: #fff; opacity: .8; animation: snow linear infinite; }
+  @keyframes snow { to { transform: translate(var(--drift), 225px); } }
+  #land { position: absolute; left: 0; bottom: 0; width: 100%; height: 84px; display: block; } #land .far { fill: var(--hill); }
+  .pen { position: absolute; bottom: 9px; z-index: 2; border: 0; background: none; padding: 4px; line-height: 0; transform-origin: 50% 100%; } .pen svg { animation: waddle 1.1s ease-in-out infinite alternate; transform-origin: 50% 100%; } .pen.jump { animation: jump .9s cubic-bezier(.3, 0, .4, 1); }
+  @keyframes waddle { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } } @keyframes jump { 40% { transform: translateY(-46px) rotate(180deg); } 100% { transform: rotate(360deg); } }
+  h1 { position: relative; margin: 0; padding-top: 15px; font: 400 clamp(3rem, 14.5vw, 4.6rem)/1 "Titan One", "Arial Rounded MT Bold", sans-serif; color: #fff; text-shadow: 0 2px 0 #1b6c96, 0 4px 0 #1b6c96, 0 6px 0 #124f73, 0 9px 14px rgba(8,50,80,.35); }
+  .sub { position: relative; display: inline-block; margin: 9px 0 0; padding: 2px 14px; border-radius: 999px; background: #1b6c96; font: 700 1rem/1.5 var(--head); color: #fff; }
+
+  /* ---------- the descent: one step deeper for every place ---------- */
+  #hole { position: relative; overflow: clip; margin-top: -1px; background: linear-gradient(180deg, #27b3cf 0, #1590bd 24%, #1467a5 52%, #203f8c 78%, #251f63 100%); }
+  #hole.shut { height: 22px; background: none; } #hole.shut > :not(#snowline) { display: none; }
+  #snowline { position: absolute; left: 0; top: 0; width: 100%; height: 30px; z-index: 1; display: block; }
+  #rays { position: absolute; left: 0; top: 0; width: 100%; height: 72%; display: block; pointer-events: none; }
+  #bed { position: absolute; left: 0; bottom: 0; width: 100%; height: 128px; display: block; pointer-events: none; }
+  #dive { position: relative; z-index: 3; display: grid; max-width: 760px; margin: 0 auto; padding: 0 3px; }
+  .diver { position: relative; min-width: 0; color: #fff; }
+  .diver .cord { position: absolute; left: 50%; top: 0; width: 3px; margin-left: -1.5px; height: calc(var(--y) + 12px); background: repeating-linear-gradient(180deg, #ffe08a 0 7px, #e9a93a 7px 14px); border-radius: 3px; transition: height 1.6s cubic-bezier(.3, 1.25, .5, 1); }
+  .diver .hang { position: absolute; left: 0; right: 0; top: var(--y); display: grid; justify-items: center; border: 0; padding: 0; background: none; transition: top 1.6s cubic-bezier(.3, 1.25, .5, 1); }
+  .diver .helm { width: min(100%, 78px); animation: sway 3.4s ease-in-out infinite alternate; animation-delay: var(--late); transform-origin: 50% 0; } .diver .hang:hover .helm { scale: 1.07; }
+  @keyframes sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+  .diver b { font: 700 clamp(.84rem, 3.7vw, 1.1rem)/1.15 var(--head); margin-top: 3px; text-shadow: 0 1px 4px rgba(10,30,80,.6); } .diver .pts { font: 700 clamp(.82rem, 3.5vw, 1rem)/1.3 var(--head); color: #ffe08a; text-shadow: 0 1px 4px rgba(10,30,80,.6); }
+  .diver .puff { position: absolute; left: 62%; top: 20px; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #d6f6ff; background: rgba(214,246,255,.35); animation: puff 3.4s ease-out infinite; animation-delay: var(--late); } .diver .puff + .puff { width: 5px; height: 5px; left: 70%; animation-duration: 2.6s; }
+  @keyframes puff { from { transform: none; opacity: 1; } to { transform: translate(9px, -64px) scale(1.5); opacity: 0; } }
+  .helm { position: relative; display: block; } .helm > svg { display: block; width: 100%; } .helm .av { position: absolute; left: 21.5%; top: 32.4%; width: 57%; height: auto; aspect-ratio: 1; font-size: clamp(1rem, 4.6vw, 1.45rem); } .spin { transform-origin: 50px 12px; animation: spin .7s linear infinite; } @keyframes spin { 50% { transform: scaleX(-.2); } }
+  .beast { position: absolute; z-index: 1; border: 0; background: none; padding: 5px; line-height: 0; } .beast:focus-visible { z-index: 4; }
+  .swim { animation: swim var(--t) linear infinite; animation-delay: var(--late); left: 0; } .swim.back { animation-name: swimback; } .swim svg { animation: bob 1.6s ease-in-out infinite alternate; } .swim.zap { animation-duration: calc(var(--t) / 9); }
+  @keyframes swim { from { transform: translateX(-90px); } to { transform: translateX(calc(100vw + 20px)); } } @keyframes swimback { from { transform: translateX(calc(100vw + 20px)); } to { transform: translateX(-90px); } }
+  .jelly { right: 4%; top: 34%; } @media (max-width: 900px) { .jelly { right: auto; top: auto; left: 25%; bottom: 40px; } }
+  .jelly svg { animation: pulse 2.2s ease-in-out infinite alternate; transform-origin: 50% 0; } @keyframes pulse { from { transform: translateY(0) scale(1, 1); } to { transform: translateY(-9px) scale(.9, 1.1); } } .jelly, .squid { transition: transform .9s cubic-bezier(.2, 1, .3, 1); } .jelly.zap { transform: translateY(-90px); }
+  .squid svg, .angler svg { animation: bob 2.8s ease-in-out infinite alternate; } .squid.zap { transform: translate(-150px, -60px) rotate(-20deg); }
+  .angler .lure { opacity: .75; transition: opacity .2s; } .angler.zap .lure { opacity: 1; } .angler .glow { opacity: .35; transition: opacity .3s; } .angler.zap .glow { opacity: 1; }
+  .chest .lid { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); transform-origin: 8px 26px; } .chest.zap .lid { transform: rotate(-32deg); } .coin { position: absolute; left: 50%; top: 20px; width: 13px; height: 13px; border-radius: 50%; background: #ffd35c; box-shadow: inset 0 0 0 2.5px #e9a93a; pointer-events: none; }
+  @keyframes bob { from { transform: translateY(-2px); } to { transform: translateY(4px); } }
+  .bubble { display: none; }
+  #error { margin: 24px 16px; color: #fff; text-align: center; font-weight: 600; }
+
+  /* ---------- layout ---------- */
+  main { position: relative; z-index: 3; overflow-x: clip; max-width: 784px; margin: 0 auto; padding: 0 12px 120px; }
+  nav { position: fixed; z-index: 20; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); translate: -50% 0; width: min(440px, calc(100vw - 24px)); display: grid; grid-template-columns: repeat(4, 1fr); padding: 5px; border-radius: 999px; background: #12123f; box-shadow: 0 8px 28px rgba(8,8,40,.5), 0 0 0 2px rgba(255,255,255,.14); }
+  nav button { border: 0; background: none; color: #dfe6ff; border-radius: 999px; min-height: 46px; padding: 4px 2px; font-weight: 650; transition: background .2s, color .2s; }
+  nav button[aria-selected="true"] { background: #ffd35c; color: #12123f; font-weight: 750; }
+  .slab { --band: #1f74d6; --on: #fff; background: var(--card); border-radius: 28px; padding: 0 16px 22px; margin-bottom: 18px; overflow: hidden; box-shadow: 0 10px 0 rgba(10,10,60,.28); }
+  .slab > .cap { margin: 0 -16px 14px; padding: 17px 18px 30px; background: var(--band); color: var(--on); -webkit-mask: var(--wave); mask: var(--wave); --wave: linear-gradient(#000, #000) 0 0 / 100% calc(100% - 15px) no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 16' preserveAspectRatio='none'%3E%3Cpath d='M0 0H80V6C70 16 60 16 50 8S30-1 20 8 5 14 0 6Z'/%3E%3C/svg%3E") 0 100% / 80px 16px repeat-x; }
+  .cap .note { color: inherit; margin: 4px 0 0; } .cap h2 { font-size: 1.6rem; }
+  .coral { --band: #ff8a5c; --on: #3b1002; } .violet { --band: #5b45d6; } .teal { --band: #007f73; } .sunny { --band: #ffd35c; --on: #33250a; }
+  @media (min-width: 700px) { .slab { padding: 0 26px 26px; } .slab > .cap { margin: 0 -26px 18px; padding: 20px 28px 34px; } }
+  h2 { margin: 0; font: 700 1.5rem/1.2 var(--head); letter-spacing: -.015em; }
+  .note { margin: 4px 0 14px; color: var(--soft); max-width: 60ch; }
+  .av { flex: none; display: grid; place-items: center; overflow: hidden; width: 44px; height: 44px; border-radius: 50%; font: 700 1.25rem/1 var(--head); color: #fff; background: color-mix(in srgb, var(--col) 86%, #04283f); }
+  .av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; border: 0; background: var(--tint); border-radius: 999px; padding: 4px 15px; font-weight: 600; }
+  .chip i { width: 10px; height: 10px; border-radius: 50%; background: var(--col); }
+  .chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+  /* ---------- standings ---------- */
+  .stand { list-style: none; margin: 10px 0 0; padding: 0; }
+  .stand button { width: 100%; display: grid; grid-template-columns: 26px 44px 1fr auto; gap: 12px; align-items: center; text-align: left; border: 0; background: none; padding: 9px 8px; border-radius: 16px; }
+  .stand button:hover { background: var(--tint); }
+  .stand .pos { font: 700 1.15rem/1 var(--head); color: var(--soft); text-align: center; } .stand .pos small { display: block; font-size: .78rem; margin-top: 3px; }
+  .up { color: #00733f; } .down { color: #b3392c; }
+  .stand .who { font: 700 1.15rem/1.25 var(--head); } .stand .who small { display: block; font: 500 .9rem/1.3 "Figtree", sans-serif; color: var(--soft); }
+  .stand .tot { font: 700 1.4rem/1.1 var(--head); text-align: right; }
+
+  /* ---------- glory ---------- */
+  #glory-title { margin: 6px 4px 12px; color: #fff; } #glory-title h2 { font-size: 1.7rem; } #glory-title p { margin: 2px 0 0; color: #dfe6ff; }
+  .glory { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; margin-bottom: 22px; } @media (min-width: 700px) { .glory { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .gem { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-height: 164px; border: 0; border-radius: 24px; padding: 14px; background: var(--bg); color: var(--fg); box-shadow: 0 7px 0 var(--lip); transition: transform .12s, box-shadow .12s; } .gem:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--lip); } .gem:first-child { grid-column: span 2; }
+  .gem > svg { position: absolute; right: -6px; top: 50px; width: 78px; height: 78px; } .gem:first-child > svg { width: 150px; height: 150px; right: 4px; top: 4px; }
+  .gem .t { position: relative; font: 700 1.12rem/1.15 var(--head); } .gem:first-child .t { font-size: 1.4rem; } .gem .v small { font-size: .92rem; font-weight: 700; margin-left: 4px; } .gem .v { position: relative; font: 800 1.7rem/1.1 var(--head); margin-top: auto; padding-top: 10px; } .gem:first-child .v { font-size: 2.7rem; }
+  .gem .who { position: relative; display: flex; align-items: center; gap: 7px; margin-top: 5px; font-weight: 650; line-height: 1.15; } .gem .av { width: 34px; height: 34px; font-size: 1rem; box-shadow: 0 0 0 2.5px #fff; } .gem .av + .av { margin-left: -14px; }
+  .rank { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; } .rank li { display: flex; align-items: center; gap: 12px; font-size: 1.05rem; } .rank b { margin-left: auto; font: 700 1.15rem var(--head); }
+
+  /* ---------- a dive ---------- */
+  .pager { display: grid; grid-template-columns: 46px 1fr 46px; align-items: center; text-align: center; }
+  .pager button { height: 46px; border: 0; background: rgba(255,255,255,.6); color: inherit; border-radius: 50%; font-size: 1.5rem; line-height: 1; } .pager button:disabled { opacity: .4; cursor: default; }
+  .pager p { margin: 2px 0 0; }
+  .podium { display: grid; grid-template-columns: 1fr 1.1fr 1fr; gap: 10px; align-items: end; max-width: 440px; margin: 26px auto 14px; position: relative; }
+  .pod { border: 0; background: none; padding: 0; min-width: 0; display: grid; justify-items: center; } .pod.s1 { order: 2; } .pod.s2 { order: 1; } .pod.s3 { order: 3; }
+  .pod .av { width: 68px; height: 68px; font-size: 1.9rem; } .pod.s1 .av { width: 92px; height: 92px; font-size: 2.6rem; }
+  .pod b { font: 700 1.1rem/1.2 var(--head); margin-top: 8px; } .pod .sc { font: 700 1.5rem/1.2 var(--head); margin-bottom: 8px; } .pod.p1 .sc { font-size: 1.9rem; }
+  .pod .block { width: 100%; height: var(--h); display: grid; place-items: center; font: 800 1.9rem var(--head); color: #fff; background: color-mix(in srgb, var(--col) 86%, #04283f); border-radius: 18px 18px 8px 8px; box-shadow: inset 0 8px 0 rgba(255,255,255,.28); transform-origin: 50% 100%; animation: grow .7s cubic-bezier(.2, 1.2, .4, 1) both; animation-delay: var(--d); }
+  .p1 .block { --h: 108px; --d: .2s; } .p2 .block { --h: 76px; --d: .1s; } .p3 .block { --h: 52px; --d: 0s; }
+  @keyframes grow { from { transform: scaleY(0); } }
+  .spark { position: absolute; left: 50%; top: 30%; pointer-events: none; }
+  .stories { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; } .stories b { display: block; font: 700 1.05rem/1.3 var(--head); } .stories span { color: var(--soft); }
+  .krill { background: var(--warm-bg); color: #8a3208; padding: 12px 16px; margin: 18px 0 0; border-radius: 16px; font: 700 1.1rem/1.3 var(--head); text-align: center; }
+  .waiting { margin: 14px 0 0; padding: 14px 16px; background: var(--tint); border-radius: 16px; } .waiting p { margin: 0 0 6px; font: 700 1.05rem var(--head); } .waiting .names { display: flex; flex-wrap: wrap; gap: 8px 14px; } .waiting .names span:not(.av) { display: flex; align-items: center; gap: 7px; } .waiting .av { width: 30px; height: 30px; font-size: .9rem; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0 0; }
+  .tiles div { background: var(--tint); padding: 11px 13px; border-radius: 16px; } .tiles b { display: block; font: 700 1.45rem/1.15 var(--head); } .tiles span { display: block; font-size: .88rem; line-height: 1.25; color: var(--soft); margin-top: 2px; }
+  .qs { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; margin-top: 4px; }
+  .qs th, .qs td { text-align: center; padding: 7px 0; font-size: 1.12rem; line-height: 1.15; } .qs thead th { font-size: .88rem; color: var(--soft); font-weight: 600; }
+  .qs tr > :first-child { width: 4.9em; text-align: left; font-size: .98rem; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .qs tr > :last-child { width: 2.7em; text-align: right; font: 700 1.02rem var(--head); }
+  .qs tfoot :is(th, td) { font-size: .9rem; font-weight: 650; color: var(--soft); }
+  .qs .hi { background: #ffeadb; } .qs .lo { background: #dde9fb; } .qs thead :is(.hi, .lo) { border-radius: 10px 10px 0 0; } .qs tfoot :is(.hi, .lo) { border-radius: 0 0 10px 10px; color: var(--ink); }
+  .empty { text-align: center; padding: 34px 8px 22px; } .empty .big { font: 700 1.25rem/1.3 var(--head); } .empty p { margin: 4px auto 0; color: var(--soft); max-width: 34ch; text-wrap: balance; } .empty .big { color: var(--ink); }
+  .btn { display: inline-flex; align-items: center; min-height: 46px; border: 0; background: var(--accent); color: #fff; font-weight: 650; border-radius: 999px; padding: 8px 22px; text-decoration: none; } .btn.plain { background: var(--tint); color: var(--ink); }
+
+  /* ---------- charts ---------- */
+  .race { position: relative; margin-top: 12px; } .lane { position: absolute; left: 0; right: 0; top: 0; height: 56px; transition: transform .45s cubic-bezier(.4, 0, .2, 1); }
+  .lane u { position: absolute; left: 0; top: 11px; height: 34px; width: calc((100% - 50px) * var(--w) + 24px); border-radius: 17px 0 0 17px; background: linear-gradient(180deg, rgba(255,255,255,.25) 0 40%, transparent 40%), var(--col); transition: width .45s linear; } .lane .helm { position: absolute; top: -5px; left: calc((100% - 50px) * var(--w)); width: 50px; transition: left .45s linear; } .lane .helm .av { font-size: .95rem; }
+  .lane .lab { position: absolute; left: 14px; top: 11px; line-height: 34px; color: #fff; font: 700 1rem/34px var(--head); white-space: nowrap; text-shadow: 0 1px 3px rgba(0,0,0,.45); }
+  .play { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; margin-top: 14px; } .play .btn { min-width: 96px; justify-content: center; } .play input { width: 100%; height: 44px; accent-color: var(--accent); margin: 0; } #race-when { font: 700 1.05rem var(--head); margin: 0; }
+  .plot { position: relative; margin: 14px 0 0; touch-action: pan-y; } .plot svg { display: block; width: 100%; overflow: visible; }
+  .plot text { font: 500 12.5px "Figtree", sans-serif; fill: var(--soft); font-variant-numeric: tabular-nums; }
+  .plot .g { stroke: var(--edge); stroke-width: 1; } .plot .zero { stroke: #8fa6b3; stroke-width: 1.4; } .plot .ln { fill: none; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; transition: opacity .2s; } .plot .strong { stroke-width: 3.6; } .plot .faint { opacity: .16; }
+  .plot .cross { stroke: #8fa6b3; stroke-width: 1.2; } .plot .end { font-size: 17px; } .plot .nm { font-weight: 650; fill: var(--ink); font-size: 13px; }
+  .tip { position: absolute; z-index: 5; pointer-events: none; background: var(--pop, #fff); border-radius: 14px; padding: 10px 14px; font-size: .9rem; line-height: 1.45; min-width: 156px; box-shadow: 0 6px 22px rgba(4,30,48,.25); }
+  .tip b { display: block; font: 700 .98rem/1.4 var(--head); } .tip div { display: grid; grid-template-columns: 10px 1fr auto; gap: 7px; align-items: center; } .tip i { width: 10px; height: 10px; border-radius: 50%; background: var(--col); }
+  details.data { margin-top: 14px; } details.data summary { cursor: pointer; font-weight: 650; color: var(--accent); padding: 6px 0; }
+  .scroll { overflow-x: auto; } .scroll table { border-collapse: collapse; font-size: .92rem; min-width: 100%; } .scroll th, .scroll td { padding: 7px 8px; text-align: right; white-space: nowrap; } .scroll tbody tr:nth-child(odd) { background: var(--tint); } .scroll thead th { color: var(--soft); font-weight: 600; } .scroll :is(th, td):first-child { text-align: left; } .scroll .win { font-weight: 800; color: var(--warm); }
+
+  /* ---------- past seasons ---------- */
+  .champ { display: flex; align-items: center; gap: 14px; margin: 16px 0 8px; padding: 14px 16px; border-radius: 18px; background: #fbeaea; } .champ .av { width: 68px; height: 68px; font-size: 1.9rem; } .champ b { display: block; font: 700 1.4rem/1.2 var(--head); } .champ span span { color: #7a4a50; }
+  .xmas { --band: #b3202f; } .xmas .btn { background: #96202f; margin-top: 14px; }
+
+  /* ---------- diver sheet and toast ---------- */
+  dialog { width: min(94vw, 460px); max-height: 86vh; overflow-y: auto; overscroll-behavior: contain; border: 0; border-radius: 26px; padding: 22px 18px; color: var(--ink); background: #fff; box-shadow: 0 24px 70px rgba(4,30,48,.5); } dialog::backdrop { background: rgba(8, 40, 60, .6); }
+  dialog[open] { animation: surface .3s cubic-bezier(.2, 1, .4, 1); } @keyframes surface { from { transform: translateY(40px); opacity: 0; } }
+  .dhead { display: flex; gap: 14px; align-items: center; } .dhead .av { width: 80px; height: 80px; font-size: 2.2rem; } .dhead h2 { font-size: 1.9rem; } .dhead p { margin: 0; color: var(--soft); }
+  dialog h3 { margin: 22px 0 8px; font: 700 1.15rem var(--head); }
+  .tally { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; } .tally div { background: var(--tint); padding: 8px 0; border-radius: 12px; line-height: 1.3; } .tally b { display: block; font: 700 1.05rem var(--head); } .tally small { font-size: .8rem; color: var(--soft); }
+  .log { list-style: none; margin: 0; padding: 0; } .log li { display: grid; grid-template-columns: 1fr auto 2.6em; gap: 8px; align-items: center; padding: 7px 0; } .log b { text-align: right; font: 700 1.1rem var(--head); } .log .gr { white-space: nowrap; font-size: .85rem; } .log small { display: block; color: var(--soft); font-size: .87rem; line-height: 1.2; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  #toast { position: fixed; z-index: 30; left: 50%; bottom: 88px; translate: -50% 0; background: var(--ink); color: #fff; font-weight: 600; padding: 12px 20px; border-radius: 999px; width: max-content; max-width: calc(100vw - 32px); text-align: center; opacity: 0; transform: translateY(20px); transition: .3s; pointer-events: none; } #toast.on { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .flake, .bubble { display: none; } }
 </style>
 </head>
 <body>
-<main><h1>Krillion</h1><p class="soon">January season, coming soon</p><p>Keep posting your scores. They all count.</p><a href="christmas-2026/">See the Christmas season</a></main>
-<svg viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path fill="#d3e8f3" d="M0 90C140 20 280 10 420 70S700 130 830 60 950 20 1000 40V200H0Z"/><path fill="#fff" d="M0 140C160 80 320 90 480 130S800 170 1000 100V200H0Z"/></svg>
-<script>for(let n=0;n<40;n++){const e=document.createElement('i'),s=3+Math.random()*5,t=8+Math.random()*12;e.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${t}s;animation-delay:-${Math.random()*t}s`;document.body.append(e)}</script>
+<header id="sky" data-hour="day">
+  <div id="aurora" aria-hidden="true"><i></i></div><div id="sun" aria-hidden="true"></div>
+  <h1>Krillion</h1>
+  <p class="sub">January season</p>
+  <svg id="land" viewBox="0 0 1000 84" preserveAspectRatio="none" aria-hidden="true"><path class="far" d="M0 40C90 6 190 0 310 30S560 54 700 24 900 4 1000 22V84H0Z"/><path fill="#fff" d="M0 58C150 36 300 40 470 56S790 70 1000 46V84H0Z"/></svg>
+</header>
+<section id="hole" aria-label="Season standings, deepest is first">
+  <svg id="snowline" viewBox="0 0 1000 30" preserveAspectRatio="none" aria-hidden="true"><path fill="#a9dcea" d="M0 0H1000V17C900 30 800 28 690 19S470 12 350 22 110 30 0 18Z"/><path fill="#fff" d="M0 0H1000V9C900 21 800 20 690 11S470 4 350 14 110 22 0 10Z"/></svg>
+  <svg id="rays" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dffbff" stop-opacity=".34"/><stop offset="1" stop-color="#dffbff" stop-opacity="0"/></linearGradient></defs><path fill="url(#ray)" d="M120 0H230L90 600H-140ZM470 0H540L420 600H280ZM700 0H850L820 600H590Z"/></svg>
+  <svg id="bed" viewBox="0 0 1000 128" preserveAspectRatio="none" aria-hidden="true"><path fill="#33358c" d="M0 58C110 20 210 30 330 58S560 82 690 38 900 12 1000 46V128H0Z"/><path fill="#251f63" d="M0 98C160 70 300 78 470 96S790 108 1000 76V128H0Z"/></svg>
+  <div id="dive"></div>
+</section>
+<p id="error" hidden></p>
+
+<main>
+  <section id="tab-season" role="tabpanel" aria-labelledby="t-season">
+    <section class="slab coral"><div class="cap"><h2>The race</h2></div><div id="race-box"></div></section>
+    <div id="glory-title"><h2>Playing for glory</h2><p>Tap one to see how everybody compares.</p></div><div class="glory" id="glory"></div>
+  </section>
+  <section id="tab-today" role="tabpanel" aria-labelledby="t-today" hidden></section>
+  <section id="tab-progress" role="tabpanel" aria-labelledby="t-progress" hidden>
+    <section class="slab violet"><div class="cap"><h2>Are you getting any better?</h2><p class="note">Your average over your last five dives, going back to the first day of the Christmas season. Dots are single dives.</p></div>
+      <div class="chips" id="form-chips"></div><div class="plot" id="form"></div><div class="tiles" id="form-tiles"></div></section>
+  </section>
+  <section id="tab-past" role="tabpanel" aria-labelledby="t-past" hidden></section>
+</main>
+<nav role="tablist" aria-label="Sections">
+  <button role="tab" id="t-season" aria-controls="tab-season">Season</button><button role="tab" id="t-today" aria-controls="tab-today">Today</button>
+  <button role="tab" id="t-progress" aria-controls="tab-progress">Progress</button><button role="tab" id="t-past" aria-controls="tab-past">Past</button>
+</nav>
+<dialog id="sheet"></dialog><div id="toast" role="status"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NS = 'http://www.w3.org/2000/svg';
+// h('div', {class: 'x', onclick: fn}, child, 'text')  — text always goes in as text, never as HTML.
+function make(e, props, kids) {
+  for (const [k, v] of Object.entries(props || {})) { if (k.startsWith('on')) e[k] = v; else if (v !== false && v != null) e.setAttribute(k, v); }
+  e.append(...kids.flat(3).filter(k => k != null && k !== false)); return e;
+}
+const h = (tag, props, ...kids) => make(document.createElement(tag), props, kids);
+const s = (tag, props, ...kids) => make(document.createElementNS(NS, tag), props, kids);
+const ORD = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+const list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : `${a[0] ?? ''}`;
+const num = n => Math.round(n).toLocaleString('en-GB');
+const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(Math.round(n)).toLocaleString('en-GB');
+const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+const DAY = 864e5, utc = iso => Date.parse(iso + 'T00:00:00Z');
+const fmt = (iso, o) => new Date(utc(iso)).toLocaleDateString('en-GB', { timeZone: 'UTC', ...o }).replace(',', '');
+const dShort = iso => fmt(iso, { weekday: 'short', day: 'numeric', month: 'short' }), dLong = iso => fmt(iso, { weekday: 'long', day: 'numeric', month: 'long' });
+const todayIso = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
+// Highest first; equal values share a place and the next one skips (1, 2, 2, 4).
+function rank(items, key) {
+  const a = [...items].sort((x, y) => key(y) - key(x) || x.name.localeCompare(y.name));
+  a.forEach((it, i) => { it.pos = i && key(a[i - 1]) === key(it) ? a[i - 1].pos : i + 1; }); return a;
+}
+
+let data, S, players = [], abc = [], P = {}, POINTS = {}, dives = [], old = [], shown = null, raw = '';
+let formPick = null, raceAt = null, raceTimer = null, tab = 'season', partied = new Set();
+
+const diveDate = n => new Date(utc(S.start) + (n - S.firstDive) * DAY).toISOString().slice(0, 10);
+const diveNo = iso => S.firstDive + Math.round((utc(iso) - utc(S.start)) / DAY);
+const lastDive = () => diveNo(S.end);
+const find = n => dives.find(d => d.dive === n);
+const missing = d => abc.map(p => p.name).filter(n => !(d && n in d.scores));
+const closed = d => !missing(d).length || d.date < todayIso();   // everybody's in, or the day is over
+const isOver = () => todayIso() > S.end || !!(find(lastDive()) && !missing(find(lastDive())).length);
+const results = d => rank(Object.entries(d.scores).map(([name, score]) => ({ name, score })), e => e.score);
+const split = g => [...new Intl.Segmenter().segment(g)].map(x => x.segment.replace(/\ufe0f/g, '')).filter(x => x in POINTS);
+const hasGrid = (d, n) => d.grids?.[n] ? split(d.grids[n]) : null;
+const face = n => h('span', { class: 'av', style: `--col:${colour(n)}`, 'aria-hidden': 'true' }, P[n]?.photo ? h('img', { src: P[n].photo, alt: '' }) : n[0]);   // photos go in photos/, named in data.json
+
+function standings(upto = dives.length) {
+  const t = Object.fromEntries(players.map(p => [p.name, { name: p.name, sum: 0, dives: 0, wins: 0, podiums: 0, scores: [] }]));
+  for (const d of dives.slice(0, upto)) for (const e of results(d)) {
+    const x = t[e.name]; if (!x) continue;
+    x.sum += e.score; x.dives++; x.scores.push(e.score);
+    if (closed(d)) { if (e.pos === 1) x.wins++; if (e.pos <= 3) x.podiums++; }
+  }
+  return rank(Object.values(t), x => x.sum * 1000 + x.wins);
+}
+const xmas = name => { const v = old.map(d => d.scores[name]).filter(x => x != null); return v.length ? mean(v) : null; };
+
+// ---------- sky, title, ice ----------
+function sky() {
+  const now = new Date(), hr = now.getHours() + now.getMinutes() / 60;
+  const w = hr >= 7 && hr < 9.5 ? 'dawn' : hr >= 9.5 && hr < 15 ? 'day' : hr >= 15 && hr < 17 ? 'dusk' : 'night';
+  $('sky').dataset.hour = w;
+  document.querySelector('meta[name=theme-color]').content = { dawn: '#8fb6cf', day: '#a5cde0', dusk: '#56749a', night: '#061522' }[w];
+}
+function scenery() {
+  const r = (a, b) => a + Math.random() * (b - a);
+  if (!calm) {
+    for (let i = 0; i < 26; i++) { const z = r(2, 5), t = r(6, 15); $('sky').append(h('i', { class: 'flake', 'aria-hidden': 'true', style: `left:${r(-4, 100)}%;width:${z}px;height:${z}px;--drift:${r(-30, 50)}px;animation-duration:${t}s;animation-delay:${-r(0, t)}s` })); }
+  }
+  // Everything that lives here is drawn below, and everything does something when you tap it.
+  const live = (box, cls, style, label, art, w, then) => { const b = h('button', { class: cls, style, 'aria-label': label }); b.innerHTML = art; b.firstElementChild.setAttribute('width', w); b.onclick = () => { b.classList.remove('zap', 'jump'); void b.offsetWidth; b.classList.add('zap', 'jump'); then?.(b); clearTimeout(b.t); b.t = setTimeout(() => b.classList.remove('zap', 'jump'), 1500); }; box.append(b); };
+  live($('sky'), 'pen', 'left:7%', 'Make the penguin jump', ART.penguin, 30); live($('sky'), 'pen', 'left:calc(7% + 34px)', 'Make the penguin jump', ART.penguin, 23); live($('sky'), 'pen', 'right:8%', 'Make the penguin jump', ART.penguin, 27);
+  const sea = $('hole');
+  live(sea, 'beast swim', 'top:36px;--t:34s;--late:-9s', 'Startle the fish', ART.shoal, 84); live(sea, 'beast swim back', 'top:74px;--t:27s;--late:-16s', 'Startle the clownfish', ART.clown, 40); live(sea, 'beast swim', 'top:16px;--t:46s;--late:-30s', 'Startle the krill', ART.krill, 40);
+  live(sea, 'beast jelly', '', 'Nudge the jellyfish', ART.jelly, 40); live(sea, 'beast squid', 'left:3%;bottom:30px', 'Startle the squid', ART.squid, 62);
+  live(sea, 'beast angler', 'right:3%;bottom:20px', 'Light the lantern', ART.angler, 92);
+  live(sea, 'beast chest', 'left:calc(50% - 40px);bottom:10px', 'Open the treasure chest', ART.chest, 70, b => { if (!calm) for (let i = 0; i < 9; i++) { const c = h('i', { class: 'coin' }), x = (Math.random() - .5) * 130, y = -60 - Math.random() * 70; b.append(c); c.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${x}px,${y}px)`, opacity: 1, offset: .5 }, { transform: `translate(${x * 1.3}px,30px)`, opacity: 0 }], { duration: 1300, easing: 'ease-out' }).onfinish = () => c.remove(); } });
+}
+const ART = {
+  penguin: '<svg viewBox="0 0 40 52"><ellipse cx="14" cy="49" rx="6" ry="3" fill="#ff9d3c"/><ellipse cx="26" cy="49" rx="6" ry="3" fill="#ff9d3c"/><path d="M6 24C6 9 12 2 20 2s14 7 14 22v10c0 9-6 14-14 14S6 43 6 34Z" fill="#1c2b4a"/><path d="M11 30c0-6 3-10 9-10s9 4 9 10v6c0 6-4 10-9 10s-9-4-9-10ZM13 14c0-4 5-5 7-1 2-4 7-3 7 1 0 5-4 7-7 7s-7-2-7-7Z" fill="#fff"/><circle cx="16.500" cy="14" r="1.700" fill="#1c2b4a"/><circle cx="23.500" cy="14" r="1.700" fill="#1c2b4a"/><path d="M17 17h6l-3 4Z" fill="#ff9d3c"/><path d="M6 24 1 36l6-2ZM34 24l5 12-6-2Z" fill="#1c2b4a"/><path d="M9 20c7 4 15 4 22 0v4c-7 4-15 4-22 0Z" fill="#ff5d5d"/><path d="M25 23h5v9h-5Z" fill="#e34747"/></svg>',
+  shoal: '<svg viewBox="0 0 120 60"><g id="f1"><path d="M8 30-2 22v16ZM6 30c8-11 26-11 34 0-8 11-26 11-34 0Z" fill="#ffd35c"/><path d="M12 30c8 6 20 6 27 1-8 9-24 10-33-1Z" fill="#f2a53c"/><circle cx="33" cy="28" r="2" fill="#12303f"/></g><g transform="translate(40 -16)"><path d="M8 30-2 22v16ZM6 30c8-11 26-11 34 0-8 11-26 11-34 0Z" fill="#ff8f6b"/><path d="M12 30c8 6 20 6 27 1-8 9-24 10-33-1Z" fill="#e86a48"/><circle cx="33" cy="28" r="2" fill="#12303f"/></g><g transform="translate(62 14)"><path d="M8 30-2 22v16ZM6 30c8-11 26-11 34 0-8 11-26 11-34 0Z" fill="#8ff0cf"/><path d="M12 30c8 6 20 6 27 1-8 9-24 10-33-1Z" fill="#4cc9a5"/><circle cx="33" cy="28" r="2" fill="#12303f"/></g></svg>',
+  clown: '<svg viewBox="0 0 60 40"><path d="M46 20 60 8c-3 8-3 16 0 24ZM4 21C10 5 38 3 50 20 38 37 10 36 4 21Z" fill="#ff7a2e"/><path d="M18 8c5 8 5 17 0 26l7 1c5-9 5-19 0-28ZM35 8c4 8 4 16 0 24l5-3c3-6 3-12 0-18Z" fill="#fff"/><path d="M22 7c6-6 12-6 16 1Z" fill="#e35d14"/><circle cx="11" cy="18" r="2.600" fill="#12303f"/><circle cx="10.300" cy="17.200" r=".9" fill="#fff"/></svg>',
+  krill: '<svg viewBox="0 0 60 36"><g transform="matrix(-1 0 0 1 60 0)"><path d="M10 13C4 9 1 6 0 2M10 14C5 13 2 12 0 9" fill="none" stroke="#ffc9b8" stroke-width="1.500" stroke-linecap="round"/><path d="M18 21l-3 8M24 23l-2 9M30 24v9M36 23l2 8M42 20l4 7" fill="none" stroke="#ff9d85" stroke-width="1.800" stroke-linecap="round"/><path d="M8 14C14 6 30 4 42 10 49 13 54 17 60 15 58 21 54 25 48 22 40 26 20 28 8 14Z" fill="#ff7a62"/><path d="M11 13C18 7 31 6 41 11 32 11 20 11 11 13Z" fill="#ffc0ac"/><circle cx="13" cy="14" r="2" fill="#12303f"/></g></svg>',
+  jelly: '<svg viewBox="0 0 50 78"><path d="M12 28c-4 14 4 20 0 34M20 30c-3 16 4 26 0 44M30 30c3 16-4 26 0 44M38 28c4 14-4 20 0 34" fill="none" stroke="#ff9be0" stroke-width="2.600" stroke-linecap="round"/><path d="M3 28C3 10 13 2 25 2s22 8 22 26c-4 5-7 5-11 0-4 5-7 5-11 0-4 5-7 5-11 0-4 5-7 5-11 0Z" fill="#f06fd0"/><path d="M9 21c1-9 7-14 14-15-9 5-9 12-10 17Z" fill="#ffc4ee"/><circle cx="19" cy="20" r="2" fill="#4a1052"/><circle cx="31" cy="20" r="2" fill="#4a1052"/><path d="M22 23c2 2 4 2 6 0" stroke="#4a1052" stroke-width="1.500" fill="none" stroke-linecap="round"/></svg>',
+  squid: '<svg viewBox="0 0 70 92"><path d="M22 54c-8 10-2 18-10 30M29 56c-4 12 0 22-5 34M36 57v33M43 56c4 12 0 22 5 34M50 54c8 10 2 18 10 30" fill="none" stroke="#e8568f" stroke-width="5.500" stroke-linecap="round"/><path d="M36 2C24 12 16 26 18 46c1 10 9 14 18 14s17-4 18-14C56 26 48 12 36 2Z" fill="#ff6fa6"/><path d="M22 18 6 30l13 4ZM50 18l16 12-13 4Z" fill="#e8568f"/><path d="M33 9C26 18 23 28 24 38 20 28 24 15 33 9Z" fill="#ffb3d0"/><circle cx="28" cy="44" r="6" fill="#fff"/><circle cx="44" cy="44" r="6" fill="#fff"/><circle cx="29" cy="45" r="3" fill="#2b0b2b"/><circle cx="43" cy="45" r="3" fill="#2b0b2b"/></svg>',
+  angler: '<svg viewBox="0 0 120 92"><defs><radialGradient id="lamp"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient></defs><circle class="glow" cx="20" cy="24" r="24" fill="url(#lamp)"/><path d="M62 30C58 8 34 2 22 18" fill="none" stroke="#7d6be0" stroke-width="3.500" stroke-linecap="round"/><circle class="lure" cx="20" cy="24" r="7" fill="#fff0a0"/><path d="M100 54l18-16c-3 11-3 22 0 34ZM26 56c2-22 24-30 46-26 20 4 32 14 32 26S88 84 66 84C44 84 34 76 26 56Z" fill="#6a55d8"/><path d="M34 70c14 14 44 16 62-2-8 14-20 17-32 16-14 0-24-5-30-14Z" fill="#4b39ad"/><path d="M26 56c12 2 22 2 34-3-4 14-14 21-26 20-4-5-6-10-8-17Z" fill="#2a1a66"/><path d="M29 57l4 8 4-8ZM39 57l4 8 4-9ZM49 56l4 7 4-9ZM36 72l3-7 4 7ZM46 70l3-7 4 4Z" fill="#fff"/><circle cx="58" cy="42" r="7.500" fill="#fff"/><circle cx="56" cy="43" r="3.600" fill="#1a1040"/><path d="M78 34c6-10 14-10 20-6-4 6-10 10-14 12Z" fill="#8d7bf0"/></svg>',
+  chest: '<svg viewBox="0 0 84 60"><path d="M12 26h60l-6-8H18Z" fill="#ffd35c"/><circle cx="28" cy="22" r="5" fill="#ffe68f"/><circle cx="42" cy="19" r="6" fill="#ffc93c"/><circle cx="56" cy="22" r="5" fill="#ffe68f"/><path d="M8 26h68v28a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4Z" fill="#a55a2a"/><path d="M8 40h68v18H12a4 4 0 0 1-4-4Z" fill="#8a451c"/><g class="lid"><path d="M8 27V20C8 8 18 2 30 2h24c12 0 22 6 22 18v7Z" fill="#c06c34"/><path d="M8 27V20C8 8 18 2 30 2h-3c-8 3-11 9-11 18v7ZM60 2c10 3 8 12 8 25h8V20C76 9 68 3 60 2Z" fill="#ffc93c"/></g><path d="M16 27h6v31h-6ZM62 27h6v31h-6ZM35 24h14v14H35Z" fill="#ffc93c"/><circle cx="42" cy="30" r="2.500" fill="#6b3511"/><path d="M41 30h2v5h-2Z" fill="#6b3511"/></svg>',
+  crown: '<path d="M26 34 20 8l15 12L50 2l15 18L80 8l-6 26Z" fill="#ffd35c"/><path d="M50 2l15 18L80 8l-6 26H50Z" fill="#f0b62f"/><circle cx="50" cy="24" r="4" fill="#ff5d7a"/><circle cx="34" cy="26" r="3" fill="#5fd3ff"/><circle cx="66" cy="26" r="3" fill="#5fd3ff"/>',
+};
+// Hats, one each in alphabetical order. Whoever leads swaps theirs for the crown.
+const HATS = [
+  '<circle cx="50" cy="9" r="8" fill="#fff"/><path d="M22 34C22 18 34 12 50 12s28 6 28 22Z" fill="#ff5d5d"/><path d="M36 14c-4 6-5 12-5 18h8c0-7 1-13 4-20ZM57 12c3 7 4 13 4 20h8c0-7-2-13-5-18Z" fill="#fff"/><rect x="18" y="29" width="64" height="10" rx="5" fill="#fff"/>',
+  '<path d="M88 74V22c0-9 9-9 9-1" fill="none" stroke="#ffd35c" stroke-width="7" stroke-linecap="round"/><path d="M93 22c0-9 7-9 7 0" stroke="#ff5d5d" stroke-width="7" fill="none"/><path d="M24 36C30 26 70 26 76 36Z" fill="#12303f"/>',
+  '<path d="M12 66C8 10 92 10 88 66" fill="none" stroke="#fff" stroke-width="6"/><circle cx="11" cy="68" r="12" fill="#ffb3d9"/><circle cx="89" cy="68" r="12" fill="#ffb3d9"/><circle cx="8" cy="65" r="5" fill="#ffd9ec"/><circle cx="86" cy="65" r="5" fill="#ffd9ec"/>',
+  '<path d="M26 36C26 22 36 17 50 17s24 5 24 19Z" fill="#5fd3ff"/><path d="M50 17c-7 5-9 12-9 19h18c0-7-2-14-9-19Z" fill="#ff5d7a"/><path d="M48 10h4v9h-4Z" fill="#12303f"/><g class="spin"><ellipse cx="34" cy="11" rx="17" ry="5" fill="#ffd35c"/><ellipse cx="66" cy="11" rx="17" ry="5" fill="#ff8f3c"/></g>',
+  '<path d="M20 34C18 14 34 8 50 8s32 6 30 26Z" fill="#8a5a3c"/><rect x="16" y="24" width="68" height="15" rx="7.500" fill="#e8c9a0"/><path d="M14 32c-8 12-6 30 2 38 6-4 8-22 8-36ZM86 32c8 12 6 30-2 38-6-4-8-22-8-36Z" fill="#e8c9a0"/><path d="M50 25v13M44.400 28.300l11.200 6.500M44.400 34.800l11.200-6.500" stroke="#3a9cc0" stroke-width="2.600" stroke-linecap="round"/>',
+  '<path d="M43 40V14c0-6 4-9 10-9h14v11H56v24Z" fill="#ffd35c"/><path d="M43 40V14c0-4 2-7 5-8v34Z" fill="#e9a93a"/><rect x="65" y="2" width="8" height="17" rx="3" fill="#12303f"/><rect x="69" y="4.500" width="4" height="12" rx="2" fill="#8ff0ff"/><rect x="36" y="32" width="28" height="7" rx="3.500" fill="#12303f"/>',
+  '<path d="M30 34V6c10-4 30-4 40 0v28Z" fill="#2b2350"/><path d="M30 24c12 4 28 4 40 0v8c-12 4-28 4-40 0Z" fill="#ff5d7a"/><rect x="16" y="30" width="68" height="8" rx="4" fill="#2b2350"/><path d="M36 7v15" stroke="#6457a0" stroke-width="4" stroke-linecap="round"/>',
+];
+function helmet(n, crown) {
+  const e = h('span', { class: 'helm', style: `--col:${colour(n)}`, 'aria-hidden': 'true' });
+  e.innerHTML = `<svg viewBox="0 0 100 122"><path d="M22 100h56l7 12c1 5-2 8-7 8H22c-5 0-8-3-7-8Z" fill="#c98a2b"/><path d="M50 100h28l7 12c1 5-2 8-7 8H50Z" fill="#a86d1c"/><rect x="1" y="58" width="15" height="24" rx="6" fill="#e0a43f"/><rect x="84" y="58" width="15" height="24" rx="6" fill="#b97d25"/><circle cx="50" cy="69" r="40" fill="var(--col)"/><path d="M50 29a40 40 0 0 1 0 80c22-8 30-22 30-40s-8-32-30-40Z" fill="#0a1440" opacity=".22"/><path d="M17 62c2-15 12-26 26-29" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/><circle cx="50" cy="68" r="31" fill="#f3bd55"/><path d="M50 37a31 31 0 0 1 0 62Z" fill="#d19632"/><g fill="#8a5a14"><circle cx="50" cy="39.500" r="2"/><circle cx="50" cy="96.500" r="2"/><circle cx="21.500" cy="68" r="2"/><circle cx="78.500" cy="68" r="2"/></g>${crown ? ART.crown : HATS[abc.findIndex(p => p.name === n) % HATS.length]}</svg>`;
+  e.append(face(n)); return e;
+}
+
+// ---------- the descent. Alphabetical, left to right. Lowest total sits highest, highest total sits deepest, everyone else falls in between to scale. ----------
+function renderDive() {
+  const box = $('dive'), table = standings(), sums = table.map(x => x.sum), lo = Math.min(...sums), hi = Math.max(...sums), wide = innerWidth > 600, top = 62, range = wide ? 270 : 232, w = Math.min(78, (Math.min(760, innerWidth) - 6) / table.length), tail = w * 1.22 + 46;
+  box.style.gridTemplateColumns = `repeat(${table.length}, minmax(0, 1fr))`; box.style.height = (hi > lo ? top + range : top + 20) + tail + 96 + 'px';
+  if (!box.children.length) box.append(...abc.map((p, i) => h('div', { class: 'diver', 'data-n': p.name, style: `--y:-40px;--late:${-i * .73}s` }, h('i', { class: 'cord' }), h('button', { class: 'hang', onclick: () => openSheet(p.name) }))));
+  requestAnimationFrame(() => requestAnimationFrame(() => table.forEach(x => {
+    const el = box.querySelector(`[data-n="${CSS.escape(x.name)}"]`), btn = el.querySelector('.hang'), lead = hi > lo && x.pos === 1;
+    el.style.setProperty('--y', (hi > lo ? top + (x.sum - lo) / (hi - lo) * range : top) + 'px');
+    if (el.dataset.lead !== String(lead)) { el.dataset.lead = lead; btn.replaceChildren(helmet(x.name, lead), h('i', { class: 'puff' }), h('i', { class: 'puff' }), h('b', null, x.name), h('span', { class: 'pts num' })); }
+    btn.querySelector('.pts').textContent = num(x.sum); btn.setAttribute('aria-label', `${x.name}, ${num(x.sum)} points, ${ORD(x.pos)}`);
+  })));
+}
+
+const GEMS = {"Deepest dive": ["#1f74d6", "#fff", "#154f96", "<path d=\"M4 70c10-18 22-18 32 0s22 18 32 0 22-18 32 0v30H4Z\" fill=\"#7fd0ff\"/><path d=\"M50 8v44M36 40l14 16 14-16\" stroke=\"#ffd35c\" stroke-width=\"9\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"], "Most days won": ["#ffd35c", "#33250a", "#cf9a1c", "<path d=\"M28 14h44v24c0 16-10 26-22 26S28 54 28 38Z\" fill=\"#fff\"/><path d=\"M28 20H14c0 18 6 26 18 28M72 20h14c0 18-6 26-18 28\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7\"/><path d=\"M45 62h10v14H45ZM32 76h36v10H32Z\" fill=\"#e08a1e\"/>"], "Best eye for a rare one": ["#c93a28", "#fff", "#8f2416", "<path d=\"M30 26h40c12 12 12 36 0 48H30c-12-12-12-36 0-48Z\" fill=\"#ffb13c\"/><path d=\"M50 26c-8 14-8 34 0 48 8-14 8-34 0-48Z\" fill=\"#fff0a0\"/><path d=\"M34 18h32v9H34ZM34 73h32v9H34ZM48 6h4v12h-4Z\" fill=\"#5c150c\"/>"], "Hot streak": ["#ff8a3d", "#3b1002", "#c65a14", "<path d=\"M52 4c4 18 28 26 28 54 0 20-14 34-30 34S20 78 20 60c0-14 8-20 12-32 6 6 8 10 9 16 8-10 12-24 11-40Z\" fill=\"#e3341f\"/><path d=\"M52 44c2 10 14 16 14 30 0 10-7 16-16 16s-16-7-16-16c0-12 14-16 18-30Z\" fill=\"#ffe27a\"/>"], "Most improved": ["#007f60", "#fff", "#00543f", "<path d=\"M56 6c18 10 24 34 14 58H42C32 40 38 16 56 6Z\" fill=\"#fff\"/><circle cx=\"56\" cy=\"36\" r=\"8\" fill=\"#5fd3ff\"/><path d=\"M40 46 26 62v14l16-10ZM72 46l14 16v14L70 66Z\" fill=\"#ff7a62\"/><path d=\"M46 66h20L56 94Z\" fill=\"#ffd35c\"/>"], "Steadiest": ["#5b45d6", "#fff", "#3b2a9c", "<circle cx=\"50\" cy=\"16\" r=\"9\" fill=\"none\" stroke=\"#ffd35c\" stroke-width=\"7\"/><path d=\"M50 26v60M32 40h36M16 56c2 22 16 30 34 30s32-8 34-30M10 64l7-12 11 9M90 64l-7-12-11 9\" fill=\"none\" stroke=\"#ffd35c\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"], "Coldest feet": ["#8fe0f5", "#0c3448", "#4aa9c4", "<g stroke=\"#fff\" stroke-width=\"8\" stroke-linecap=\"round\" fill=\"none\"><path d=\"M50 8v84M14 29l72 42M14 71l72-42\"/><path d=\"M38 14l12 12 12-12M38 86l12-12 12 12M12 44l16-4-4-16M88 56l-16 4 4 16M12 56l16 4-4 16M88 44l-16-4 4-16\" stroke-width=\"6\"/></g>"]};
+// Bragging rights. Each gives every diver a number (or null if they don't qualify yet); highest wins unless low is set.
+function gloryBoard() {
+  const done = dives.filter(closed), count = f => n => dives.reduce((a, d) => a + (hasGrid(d, n) || []).filter(f).length, 0), any = f => n => count(f)(n) || null;
+  const mine = n => dives.map(d => d.scores[n]).filter(x => x != null), plural = (w, w2 = w + 's') => v => `${v} ${v === 1 ? w : w2}`;
+  return [
+    { t: 'Deepest dive', d: 'Best score in a single day', f: n => mine(n).length ? Math.max(...mine(n)) : null, u: v => v },
+    { t: 'Most days won', d: 'Top score, or joint top', f: n => standings().find(x => x.name === n).wins || null, u: plural('win') },
+    { t: 'Best eye for a rare one', d: 'Answers worth 85 or more', f: any(e => POINTS[e] >= 85), u: plural('answer') },
+    { t: 'Hot streak', d: 'Days in a row above the group average, still going', f: n => { let k = 0; for (const d of [...done].reverse()) { if (!(n in d.scores) || d.scores[n] <= mean(Object.values(d.scores))) break; k++; } return k || null; }, u: plural('day') },
+    { t: 'Most improved', d: 'Average compared with Christmas, after 3 dives', f: n => mine(n).length >= 3 && xmas(n) != null ? Math.round(mean(mine(n)) - xmas(n)) : null, u: v => signed(v) },
+    { t: 'Steadiest', d: 'Smallest gap between best and worst, after 3 dives', low: true, f: n => mine(n).length >= 3 ? Math.max(...mine(n)) - Math.min(...mine(n)) : null, u: v => `${v} apart` },
+    { t: 'Coldest feet', d: 'Most answers worth nothing', f: any(e => POINTS[e] === 0), u: plural('blank') },
+  ].map(g => { const all = rank(players.map(p => ({ name: p.name, v: g.f(p.name) })).filter(x => x.v != null), x => g.low ? -x.v : x.v); return { ...g, all, top: all.filter(x => x.pos === 1) }; });
+}
+function renderGlory() {
+  $('glory').replaceChildren(...gloryBoard().map(g => {
+    const [bg, fg, lip, art] = GEMS[g.t], few = g.top.length && g.top.length < 3, b = h('button', { class: 'gem', style: `--bg:${bg};--fg:${fg};--lip:${lip}`, onclick: () => openGem(g) }), pic = s('svg', { viewBox: '0 0 100 100', 'aria-hidden': 'true' });
+    pic.innerHTML = art; b.append(pic, h('span', { class: 't' }, g.t), h('span', { class: 'v num' }, g.top.length ? String(g.u(g.top[0].v)).split(' ').map((w, i) => i ? h('small', null, w) : w) : ''), h('span', { class: 'who' }, few ? g.top.map(x => face(x.name)) : null, g.top.length ? (few ? g.top.map(x => x.name).join(' & ') : `${g.top.length} tied`) : 'Up for grabs')); return b;
+  }));
+}
+function openGem(g) {
+  const sheet = $('sheet'), left = abc.map(p => p.name).filter(n => !g.all.some(x => x.name === n));
+  sheet.replaceChildren(h('h2', null, g.t), h('p', { class: 'note', style: 'margin-bottom:0' }, g.d + '.'), h('ol', { class: 'rank num' }, g.all.map(x => h('li', null, face(x.name), x.name, h('b', null, g.u(x.v)))), left.map(n => h('li', null, face(n), n, h('b', null, '–')))), h('div', { class: 'actions' }, h('button', { class: 'btn', onclick: () => sheet.close() }, 'Close')));
+  sheet.showModal(); sheet.scrollTop = 0;
+}
+
+// ---------- dives tab ----------
+// What was worth talking about, most notable first. Only once a day is finished.
+function stories(d) {
+  const r = results(d), top = r.filter(e => e.pos === 1), next = r.find(e => e.pos > 1), before = dives.filter(x => x.dive < d.dive), fin = before.filter(closed), out = [], v = r.map(e => e.score), avg = mean(v);
+  const names = list(top.map(e => e.name)), i = dives.indexOf(d), was = i > 0 ? standings(i).filter(x => x.pos === 1).map(x => x.name) : [], now = standings(i + 1).filter(x => x.pos === 1).map(x => x.name);
+  if (i > 0 && !now.some(n => was.includes(n))) out.push([`${list(now)} ${now.length > 1 ? 'go' : 'goes'} top of the season`, `overtaking ${list(was)}.`]);
+  if (top.length > 1) out.push([top.length > 2 ? `${top.length}-way tie` : 'Dead heat', `${names} ${top.length > 2 ? 'all ' : 'both '}on ${v[0]}.`]);
+  else if (next && v[0] - next.score <= 5) out.push(['Photo finish', `${names} by just ${v[0] - next.score}.`]);
+  else if (next && v[0] - next.score >= 80) out.push(['Runaway win', `${names} by ${v[0] - next.score}.`]);
+  const all = [...old, ...before], pb = r.filter(e => { const p = all.map(x => x.scores[e.name]).filter(x => x != null); return p.length && e.score > Math.max(...p); });
+  for (const e of pb) out.push([`Personal best for ${e.name}`, `${e.score}, better than anything at Christmas or since.`]);
+  if (fin.length >= 2) { const av = fin.map(x => mean(Object.values(x.scores))); if (avg > Math.max(...av)) out.push(['Best group day of the season', `an average of ${num(avg)}.`]); if (avg < Math.min(...av)) out.push(['Toughest day of the season', `an average of just ${num(avg)}.`]); }
+  const mv = fin.length ? r.filter(e => e.name in fin.at(-1).scores).map(e => ({ n: e.name, by: e.score - fin.at(-1).scores[e.name] })).sort((a, b) => b.by - a.by) : [];
+  if (mv[0]?.by > 0) out.push(['Biggest climb', `${mv[0].n}, up ${mv[0].by} on the day before.`]); if (mv.at(-1)?.by < 0) out.push(['Biggest drop', `${mv.at(-1).n}, down ${-mv.at(-1).by}.`]);
+  return out.slice(0, 4);
+}
+function renderDives() {
+  const t = todayIso(), end = Math.min(lastDive(), Math.max(S.firstDive, diveNo(t), dives.at(-1)?.dive || 0)), n = shown ??= (find(end) ? end : dives.at(-1)?.dive ?? end), d = find(n), iso = diveDate(n), done = d && closed(d);
+  const turn = k => () => { shown = n + k; renderDives(); };
+  const kids = [h('div', { class: 'pager' }, h('button', { onclick: turn(-1), disabled: n <= S.firstDive ? '' : null, 'aria-label': 'Previous day' }, '‹'), h('div', null, h('h2', null, iso === t ? 'Today' : dLong(iso)), iso === t ? h('p', null, dLong(iso)) : null), h('button', { onclick: turn(1), disabled: n >= end ? '' : null, 'aria-label': 'Next day' }, '›'))];
+  const right = [];
+  if (!d) kids.push(h('div', { class: 'empty' }, h('p', { class: 'big' }, iso < t ? 'No scores came in for this one' : iso > t ? 'This one isn’t open yet' : 'No scores in yet today'), iso === t && h('p', null, 'They’ll appear here as people post them.')));
+  else {
+    const r = results(d), out = missing(d), kr = r.filter(e => (hasGrid(d, e.name) || []).includes('🌟')).map(e => e.name);
+    if (kr.length) kids.push(h('div', { class: 'krill' }, `${list(kr)} found the Krillion answer!`));
+    kids.push(h('div', { class: 'podium', id: 'podium' }, r.slice(0, 3).map((e, i) => h('button', { class: `pod s${i + 1} p${Math.min(3, e.pos)}`, style: `--col:${colour(e.name)}`, onclick: () => openSheet(e.name), 'aria-label': `${e.name}, ${ORD(e.pos)}, ${e.score}` }, face(e.name), h('b', null, e.name), h('span', { class: 'sc num' }, e.score), h('span', { class: 'block' }, e.pos)))));
+    kids.push(h('ol', { class: 'stand', start: 4 }, r.slice(3).map(e => h('li', null, h('button', { onclick: () => openSheet(e.name) }, h('span', { class: 'pos' }, e.pos), face(e.name), h('span', { class: 'who' }, e.name), h('span', { class: 'tot num' }, e.score))))));
+    if (out.length) kids.push(h('div', { class: 'waiting' }, h('p', null, done ? 'Didn’t dive' : `Still to come: ${out.length} of ${players.length}`), h('div', { class: 'names' }, out.map(x => h('span', null, face(x), x)))));
+    const v = r.map(e => e.score), tile = (a, b) => h('div', null, h('b', { class: 'num' }, a), h('span', null, b));
+    kids.push(h('div', { class: 'tiles' }, tile(num(mean(v)), done ? 'Group average' : 'Average so far'), tile(v[0] - v.at(-1), 'Points, top to bottom'), tile(r.reduce((a, e) => a + (hasGrid(d, e.name) || []).filter(x => POINTS[x] >= 85).length, 0), 'Answers worth 85+')));
+    const st = done ? stories(d) : []; if (st.length) { right.push(h('section', { class: 'slab coral' }, h('div', { class: 'cap' }, h('h2', null, 'The day in brief')), h('ul', { class: 'stories' }, st.map(([a, b]) => h('li', null, h('b', null, a), h('span', null, b[0].toUpperCase() + b.slice(1))))))); }
+    const g = r.filter(e => hasGrid(d, e.name)), q = Math.max(0, ...g.map(e => hasGrid(d, e.name).length));
+    if (g.length) {
+      const av = [...Array(q)].map((_, i) => mean(g.map(e => POINTS[hasGrid(d, e.name)[i]] ?? 0))), hi = Math.max(...av), lo = Math.min(...av), which = v => { const q = av.flatMap((a, i) => a === v ? [i + 1] : []); return `Question${q.length > 1 ? 's' : ''} ${list(q)}`; }, mark = v => g.length > 1 && hi > lo ? (v === hi ? 'hi' : v === lo ? 'lo' : null) : null;
+      right.push(h('section', { class: 'slab teal' }, h('div', { class: 'cap' }, h('h2', null, 'Question by question'), h('p', { class: 'note' }, g.length > 1 && hi > lo ? `${which(hi)} went best, ${which(lo).toLowerCase()} went worst.` : 'Every answer, in the order they were asked.')),
+        h('table', { class: 'qs num' }, h('thead', null, h('tr', null, h('th', null, ''), av.map((x, i) => h('th', { class: mark(x) }, i + 1)), h('th', null, ''))),
+          h('tbody', null, g.map(e => h('tr', null, h('th', { scope: 'row' }, e.name), [...Array(q)].map((_, i) => { const x = hasGrid(d, e.name)[i]; return h('td', { class: mark(av[i]), title: x ? `${POINTS[x]} points` : null }, x || ''); }), h('td', null, e.score)))),
+          g.length > 1 && h('tfoot', null, h('tr', null, h('th', null, 'Average'), av.map(v => h('td', { class: mark(v) }, num(v))), h('td', null, num(mean(g.map(e => e.score)))))))));
+    }
+  }
+  $('tab-today').replaceChildren(h('section', { class: 'slab sunny' }, h('div', { class: 'cap' }, kids[0]), kids.slice(1)), ...right);
+  if (done && tab === 'today') party(n);
+}
+function party(n) {
+  if (calm || partied.has(n) || !$('podium')) return; partied.add(n);
+  setTimeout(() => { for (let i = 0; i < 24; i++) { const c = h('span', { class: 'spark' }, ['❄️', '🫧', '✨', '❄️'][i % 4]), a = Math.random() * 6.3, r = 70 + Math.random() * 130; $('podium')?.append(c);
+    c.animate([{ transform: 'translate(-50%,0) scale(.3)', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r - 60}px) rotate(${Math.random() * 300}deg)`, opacity: 0 }], { duration: 1200 + Math.random() * 600, easing: 'cubic-bezier(.1,.7,.3,1)' }).onfinish = () => c.remove(); } }, 500);
+}
+
+// ---------- charts ----------
+const colour = n => `var(--c${players.findIndex(p => p.name === n) + 1}l)`;
+const chip = (n, on, f) => h('button', { class: 'chip', 'aria-pressed': on, style: `--col:${colour(n)}`, onclick: f }, h('i'), n);
+function ticks(lo, hi, want = 5) { const raw = (hi - lo) / want, m = 10 ** Math.floor(Math.log10(raw)), st = [1, 2, 2.5, 5, 10].map(k => k * m).find(k => k >= raw), out = []; for (let v = Math.ceil(lo / st) * st; v <= hi + 1e-9; v += st) out.push(Math.round(v)); return out; }
+const path = pts => { let d = '', pen = false; for (const p of pts) { if (!p) { pen = false; continue; } d += `${pen ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`; pen = true; } return d; };
+// Finger, mouse or arrow keys: show(i) draws the crosshair for point i and returns the tip's contents.
+function hover(box, svg, count, X, show) {
+  const layer = s('g'), tip = h('div', { class: 'tip', hidden: '' }); svg.append(layer); box.append(tip); let at = null;
+  const set = i => { at = i; if (i == null) { layer.replaceChildren(); tip.hidden = true; return; } const { marks, body } = show(i); layer.replaceChildren(...marks); tip.replaceChildren(...body); tip.hidden = false; const x = X(i), w = tip.offsetWidth; tip.style.left = Math.max(0, Math.min(box.clientWidth - w, x + (x > box.clientWidth / 2 ? -w - 12 : 12))) + 'px'; tip.style.top = '4px'; };
+  const near = e => { const x = e.clientX - box.getBoundingClientRect().left; let b = 0; for (let i = 1; i < count; i++) if (Math.abs(X(i) - x) < Math.abs(X(b) - x)) b = i; set(b); };
+  svg.onpointermove = near; svg.onpointerdown = near; svg.onpointerleave = e => { if (e.pointerType === 'mouse') set(null); }; svg.onblur = () => set(null);
+  svg.onkeydown = e => { const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (k) { e.preventDefault(); set(Math.max(0, Math.min(count - 1, (at ?? (k > 0 ? -1 : count)) + k))); } };
+}
+// The race: total points, played back one dive at a time.
+function renderRace(play) {
+  const box = $('race-box'), done = dives.filter(closed), n = players.length, H = 60; clearInterval(raceTimer); raceTimer = null;
+  if (!done.length) { box.replaceChildren(h('div', { class: 'empty' }, h('p', { class: 'big' }, 'Everybody’s on the start line'), h('p', null, 'The race sets off when the first day is finished.'))); return; }
+  const at = [Object.fromEntries(players.map(p => [p.name, 0]))]; for (const d of done) { const p = { ...at.at(-1) }; for (const k in p) p[k] += d.scores[k] || 0; at.push(p); }
+  const end = done.length, open = box.querySelector('details')?.open, when = h('p', { id: 'race-when', class: 'num', 'aria-live': 'off' }), btn = h('button', { class: 'btn' }), bar = h('input', { type: 'range', id: 'race-bar', min: 1, max: end, 'aria-label': 'Day' });
+  const lanes = Object.fromEntries(abc.map(p => [p.name, h('div', { class: 'lane', style: `--col:${colour(p.name)};--w:0` }, h('u'), helmet(p.name), h('span', { class: 'lab num' }))]));
+  const show = i => { raceAt = i; bar.value = i; const r = rank(players.map(p => ({ name: p.name, v: at[i][p.name] })), x => x.v), top = Math.max(...Object.values(at[end])) || 1; when.textContent = `After ${dLong(done[i - 1].date)}`;
+    r.forEach((x, k) => { const l = lanes[x.name]; l.style.transform = `translateY(${k * H}px)`; l.style.setProperty('--w', x.v / top); l.querySelector('.lab').textContent = `${x.name} ${num(x.v)}`; l.style.zIndex = n - k; }); };
+  const stop = () => { clearInterval(raceTimer); raceTimer = null; btn.textContent = 'Play'; }, go = () => { if (raceAt >= end) show(1); btn.textContent = 'Pause'; raceTimer = setInterval(() => { if (raceAt >= end) stop(); else show(raceAt + 1); }, 480); };
+  btn.onclick = () => raceTimer ? stop() : go(); bar.oninput = () => { stop(); show(+bar.value); }; btn.textContent = 'Play';
+  box.replaceChildren(when, h('div', { class: 'race', style: `height:${n * H}px` }, Object.values(lanes)), h('div', { class: 'play' }, btn, bar),
+    h('details', { class: 'data', open: open ? '' : null }, h('summary', null, 'Every score so far'), h('div', { class: 'scroll', tabindex: 0 }, h('table', { class: 'num' }, h('thead', null, h('tr', null, h('th', null, 'Date'), abc.map(p => h('th', null, p.name)))), h('tbody', null, [...dives].reverse().map(d => { const b = Math.max(...Object.values(d.scores)); return h('tr', null, h('td', null, dShort(d.date)), abc.map(p => h('td', { class: d.scores[p.name] === b && closed(d) ? 'win' : null }, d.scores[p.name] ?? '–'))); }))))));
+  show(end);
+}
+function renderForm() {
+  const box = $('form'), all = [...old, ...dives], W = box.clientWidth || 340, H = W > 700 ? 380 : 300;
+  formPick = P[formPick] ? formPick : [...players].map(p => p.name).sort()[0];
+  $('form-chips').replaceChildren(...abc.map(p => chip(p.name, p.name === formPick, () => { formPick = p.name; renderForm(); })));
+  if (!all.length) { box.replaceChildren(h('div', { class: 'empty' }, h('p', null, 'No dives to draw yet.'))); return; }
+  const roll = n => { const w = []; return all.map(d => { if (!(n in d.scores)) return null; w.push(d.scores[n]); return w.length >= 5 ? mean(w.slice(-5)) : null; }); };
+  const lines = Object.fromEntries(players.map(p => [p.name, roll(p.name)])), dots = all.map(d => d.scores[formPick] ?? null), vals = [...dots, ...Object.values(lines).flat()].filter(v => v != null);
+  const M = { l: 38, r: 14, t: 26, b: 28 }, lo = Math.floor((Math.min(...vals) - 10) / 50) * 50, hi = Math.ceil((Math.max(...vals) + 10) / 50) * 50, n0 = old[0]?.dive ?? S.firstDive, n1 = Math.max(all.at(-1).dive, S.firstDive + 4), X = i => M.l + (all[i].dive - n0) / (n1 - n0) * (W - M.l - M.r), Y = v => M.t + (hi - v) / (hi - lo) * (H - M.t - M.b);
+  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, height: H, tabindex: 0, role: 'img', 'aria-label': `${formPick}'s five-dive average across both seasons` });
+  if (old.length) { const bx = M.l + (S.firstDive - .5 - n0) / (n1 - n0) * (W - M.l - M.r); svg.append(s('rect', { x: bx, y: M.t - 18, width: W - M.r - bx, height: H - M.b - M.t + 18, fill: 'var(--tint)', rx: 10 }), s('text', { x: bx - 6, y: M.t - 5, 'text-anchor': 'end' }, 'Christmas'), s('text', { x: bx + 6, y: M.t - 5 }, W - M.r - bx > 58 ? 'January' : 'Jan')); }
+  for (const v of ticks(lo, hi)) svg.append(s('line', { class: 'g', x1: M.l, x2: W - M.r, y1: Y(v), y2: Y(v) }), s('text', { x: M.l - 7, y: Y(v) + 4, 'text-anchor': 'end' }, v));
+  const every = Math.max(1, Math.ceil(all.length / (W / 85))); all.forEach((d, i) => { if (i % every === 0 && X(i) < W - 20) svg.append(s('text', { x: X(i), y: H - 6, 'text-anchor': i ? 'middle' : 'start' }, fmt(d.date, { day: 'numeric', month: 'short' }))); });
+  const pts = n => lines[n].map((v, i) => v == null ? null : [X(i), Y(v)]);
+  for (const p of players) if (p.name !== formPick) svg.append(s('path', { class: 'ln', d: path(pts(p.name)), stroke: 'var(--others, #c3d3dc)', 'stroke-width': 1.4, style: 'stroke-width:1.4' }));
+  dots.forEach((v, i) => v != null && svg.append(s('circle', { cx: X(i), cy: Y(v), r: 3.6, fill: colour(formPick), opacity: .42 })));
+  svg.append(s('path', { class: 'ln strong', d: path(pts(formPick)), stroke: colour(formPick) }));
+  box.replaceChildren(svg);
+  hover(box, svg, all.length, X, i => { const v = lines[formPick][i], sc = dots[i]; return { marks: [s('line', { class: 'cross', x1: X(i), x2: X(i), y1: M.t, y2: H - M.b }), ...(sc != null ? [s('circle', { cx: X(i), cy: Y(sc), r: 5, fill: colour(formPick), stroke: 'var(--page, #fff)', 'stroke-width': 2 })] : [])], body: [h('b', null, dShort(all[i].date)), h('div', { class: 'num', style: `--col:${colour(formPick)}` }, h('i'), h('span', null, formPick), h('span', null, sc ?? 'no dive')), h('div', { class: 'num' }, h('span'), h('span', null, 'Last five'), h('span', null, v == null ? '–' : num(v))), h('div', { class: 'num' }, h('span'), h('span', null, 'Group that day'), h('span', null, num(mean(Object.values(all[i].scores)))))] }; });
+  const x = xmas(formPick), jan = dives.map(d => d.scores[formPick]).filter(v => v != null), tile = (v, k) => h('div', null, h('b', { class: 'num' }, v), h('span', null, k));
+  $('form-tiles').replaceChildren(tile(x == null ? '–' : num(x), 'Christmas average'), tile(jan.length ? num(mean(jan)) : '–', 'January average'), tile(jan.length && x != null ? signed(num(mean(jan)).replace(/,/g, '') - num(x).replace(/,/g, '')) || '0' : '–', 'Difference'));
+}
+
+// ---------- past seasons ----------
+function renderPast() {
+  $('tab-past').replaceChildren(...(data.past || []).map(p => {
+    const t = {}; for (const d of p.dives || []) for (const [n, v] of Object.entries(d.scores)) t[n] = (t[n] || 0) + v;
+    const r = rank(Object.entries(t).map(([name, sum]) => ({ name, sum })), x => x.sum), champs = r.filter(x => x.pos === 1);
+    return h('section', { class: 'slab xmas' }, h('div', { class: 'cap' }, h('h2', null, p.name), h('p', { class: 'note' }, p.blurb)), r.length && h('div', { class: 'champ' }, champs.map(x => face(x.name)), h('span', null, h('b', null, list(champs.map(x => x.name))), h('span', null, `Season champion on ${num(champs[0].sum)} points`))),
+      h('ol', { class: 'stand' }, r.filter(x => x.pos > 1).map(x => h('li', null, h('button', { onclick: () => openSheet(x.name) }, h('span', { class: 'pos' }, x.pos), face(x.name), h('span', { class: 'who' }, x.name), h('span', { class: 'tot num' }, num(x.sum)))))), h('a', { class: 'btn', href: p.path }, 'Open the full leaderboard'));
+  }));
+}
+
+// ---------- diver sheet ----------
+function openSheet(name) {
+  const table = standings(), x = table.find(y => y.name === name), sheet = $('sheet'); if (!x) return;
+  const tile = (v, k) => h('div', null, h('b', { class: 'num' }, v), h('span', null, k)), tally = Object.fromEntries(Object.keys(POINTS).map(e => [e, 0])), c = xmas(name), src = dives.some(d => name in d.scores) ? dives : [];
+  for (const d of src) for (const e of hasGrid(d, name) || []) tally[e]++;
+  const log = (arr, title) => [h('h3', null, title), h('ul', { class: 'log' }, [...arr].reverse().filter(d => name in d.scores).map(d => { const e = results(d).find(y => y.name === name); return h('li', null, h('span', null, dShort(d.date), h('small', null, `${ORD(e.pos)} of ${Object.keys(d.scores).length}`)), h('span', { class: 'gr' }, d.grids?.[name] || ''), h('b', { class: 'num' }, e.score)); }))];
+  const held = gloryBoard().filter(g => g.top.length && g.top.length < 3 && g.top.some(y => y.name === name));
+  sheet.replaceChildren(h('div', { class: 'dhead' }, face(name), h('div', null, h('h2', null, name), h('p', null, !x.dives ? 'Hasn’t dived in January yet' : x.pos === 1 ? 'Leading the season' : `${ORD(x.pos)}, ${num(table[0].sum - x.sum)} behind ${table[0].name}`))),
+    h('div', { class: 'tiles' }, tile(num(x.sum), 'January total'), tile(x.dives ? num(x.sum / x.dives) : '–', 'January average'), tile(c == null ? '–' : num(c), 'Christmas average'), tile(x.dives ? Math.max(...x.scores) : '–', 'Best dive'), tile(x.wins, 'Days won'), tile(x.podiums, 'Top threes')),
+    ...(held.length ? [h('h3', null, 'Currently holds'), h('p', { style: 'margin:0' }, list(held.map(g => g.t)))] : []),
+    ...(Object.values(tally).some(Boolean) ? [h('h3', null, 'January answers, by points'), h('div', { class: 'tally num' }, Object.entries(tally).map(([e, n]) => h('div', null, e, h('b', null, n), h('small', null, POINTS[e]))))] : []),
+    ...(src.length ? log(src, 'January, dive by dive') : log(old, 'Christmas, dive by dive')),
+    h('div', { class: 'actions' }, h('button', { class: 'btn', onclick: () => { sheet.close(); formPick = name; go('progress'); $('form-chips').scrollIntoView({ block: 'center' }); } }, 'See progress'), h('button', { class: 'btn plain', onclick: () => sheet.close() }, 'Close')));
+  sheet.showModal(); sheet.scrollTop = 0;
+}
+$('sheet').onclick = e => { if (e.target === $('sheet')) $('sheet').close(); };
+
+// ---------- tabs, drawing, live updates ----------
+const TABS = ['season', 'today', 'progress', 'past'];
+function go(t, jump = true) {
+  const changed = t !== tab; tab = TABS.includes(t) ? t : 'season';
+  for (const k of TABS) { $('tab-' + k).hidden = k !== tab; $('t-' + k).setAttribute('aria-selected', k === tab); }
+  $('hole').classList.toggle('shut', tab !== 'season');
+  if (tab === 'progress') renderForm(); if (tab !== 'season') { clearInterval(raceTimer); raceTimer = null; } if (tab === 'today') renderDives(); if (tab === 'season' && data) { renderDive(); renderRace(); }
+  history.replaceState(null, '', tab === 'season' ? location.pathname + location.search : '#' + tab);
+  if (jump && changed) scrollTo({ top: 0 });
+}
+for (const t of TABS) $('t-' + t).onclick = () => go(t);
+document.querySelector('nav').onkeydown = e => { const k = { ArrowLeft: 3, ArrowRight: 1 }[e.key]; if (k) { const t = TABS[(TABS.indexOf(tab) + k) % 4]; go(t); $('t-' + t).focus(); } };
+function render() { sky(); renderDive(); if (tab === 'season') renderRace(); renderGlory(); renderDives(); renderPast(); if (tab === 'progress') { renderForm(); } }
+function toast(t) { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').classList.remove('on'), 5000); }
+
+const get = url => fetch(`${url}?${Date.now()}`, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); });
+function take(text) {
+  const next = JSON.parse(text), before = data && Object.fromEntries(dives.flatMap(d => Object.entries(d.scores).map(([n, v]) => [`${d.dive} ${n}`, v])));
+  raw = text; data = { ...next, past: data?.past || next.past }; S = data.season; POINTS = data.points; players = data.players; abc = [...players].sort((a, b) => a.name.localeCompare(b.name)); P = Object.fromEntries(players.map(p => [p.name, p]));
+  dives = data.dives.filter(d => Object.keys(d.scores).length).sort((a, b) => a.dive - b.dive);
+  if (!before) return;
+  const fresh = dives.flatMap(d => Object.entries(d.scores).filter(([n, v]) => before[`${d.dive} ${n}`] !== v).map(([n, v]) => ({ d, n, v })));
+  if (fresh.length) { if (shown === null || fresh.some(f => f.d.dive > shown && f.d.date === todayIso())) shown = fresh.at(-1).d.dive; toast(fresh.length === 1 ? `${fresh[0].n} is in with ${fresh[0].v}` : `${fresh.length} new scores: ${list([...new Set(fresh.map(f => f.n))])}`); }
+}
+let seenDay = null;
+async function check() { // while the page is open, look for new scores once a minute
+  if (document.hidden || !data) return;
+  try { const t = await get('data.json'); if (t !== raw || seenDay !== todayIso()) { if (t !== raw) take(t); if (seenDay !== todayIso()) { seenDay = todayIso(); } render(); } else sky(); } catch {}
+}
+(async () => {
+  try {
+    take(await get('data.json')); seenDay = todayIso();
+    await Promise.all((data.past || []).map(async p => { try { p.dives = JSON.parse(await get(p.path + 'data.json')).dives; } catch { p.dives = []; } }));
+    old = (data.past || []).flatMap(p => p.dives).sort((a, b) => a.dive - b.dive);
+    scenery(); render(); go(location.hash.slice(1), false);
+    setInterval(check, 60000); document.addEventListener('visibilitychange', check);
+    let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; renderDive(); if (tab === 'progress') { renderForm(); } } });
+  } catch (err) { $('error').hidden = false; $('error').textContent = `Couldn’t load the scores. Try again in a minute. (${err.message})`; go('season', false); }
+})();
+</script>
 </body>
 </html>
