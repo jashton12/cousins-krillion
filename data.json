@@ -87,12 +87,14 @@
       "scores": {
         "Sam": 410,
         "Liane": 415,
-        "Gemma": 220
+        "Gemma": 220,
+        "Freya": 360
       },
       "grids": {
         "Sam": "🦑🦑🏮🏮🐟🦑🐟",
         "Liane": "🦑🦑🦑🦑🐟🦑🏮",
-        "Gemma": "🫧🫧🦑🫧🦑🦑🫧"
+        "Gemma": "🫧🫧🦑🫧🦑🦑🫧",
+        "Freya": "🦑🐟🏮🦑🫧🏮🐟"
       }
     }
   ]
