@@ -110,13 +110,15 @@
         "Liane": 385,
         "Sam": 390,
         "Gemma": 330,
-        "Freya": 350
+        "Freya": 350,
+        "Charlie": 360
       },
       "grids": {
         "Liane": "🦑🏮🦑🦑🦑🐟🐟",
         "Sam": "🦑🏮🫧🦑🏮🐟🦑",
         "Gemma": "🦑🐟🦑🦑🦑⬛🦑",
-        "Freya": "⬛🏮🐟🦑🏮🦑🐟"
+        "Freya": "⬛🏮🐟🦑🏮🦑🐟",
+        "Charlie": "🫧🏮🐟🦑🏮🦑🐟"
       }
     }
   ]
