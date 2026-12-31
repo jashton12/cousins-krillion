@@ -153,12 +153,14 @@
       "scores": {
         "Sam": 415,
         "Liane": 410,
-        "Charlie": 395
+        "Charlie": 395,
+        "Gemma": 300
       },
       "grids": {
         "Sam": "🏮🦑🐟🏮🦑🏮🫧",
         "Liane": "🏮🦑🦑🦑🏮🐟🐟",
-        "Charlie": "🏮🏮🏮🦑🦑🫧🫧"
+        "Charlie": "🏮🏮🏮🦑🦑🫧🫧",
+        "Gemma": "🐟🐟🦑🦑🐟🦑🐟"
       }
     }
   ]
